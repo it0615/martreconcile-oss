@@ -33,3 +33,11 @@
 | P04-R02 | P04-A01, P04-A02 | [Two installed test environments](../scripts/ci.sh) | P04-T01, P04-T02 |
 | P04-R03 | P04-A02 | [Isolated container](../docker-compose.yml), [actual dbt profile](../src/martreconcile/dbt_runtime.py) | P04-T02 |
 | P04-R04 | P04-A01, P04-A02 | [Deployment guide](DEPLOYMENT.md), [on-prem CI](../.github/workflows/on-prem-ci.yml) | P04-T01, P04-T02 |
+
+| Requirement | Acceptance | Implementation or evidence | Checks |
+|---|---|---|---|
+| P05-R01 | P05-A01 | [Strict normalized input and canonical bytes](../src/martreconcile/engine.py) | P05-T01 |
+| P05-R02 | P05-A01 | [Batch conflict checks](../tests/unit/test_engine.py) | P05-T01 |
+| P05-R03 | P05-A01, P05-A02 | [Independent full oracle](../src/martreconcile/oracle.py), [fixed and permuted inputs](../tests/unit/test_engine.py) | P05-T01, P05-T02, P05-T03 |
+| P05-R04 | P05-A02 | [Missing, extra and mismatched comparison](../src/martreconcile/oracle.py) | P05-T02, P05-T03 |
+| P05-R05 | P05-A01, P05-A02 | [Seeded exact integers and upgrade/delete checks](../tests/unit/test_engine.py) | P05-T01, P05-T02 |

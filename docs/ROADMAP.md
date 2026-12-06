@@ -6,7 +6,7 @@
 | 02 | [Batch, revision, daily mart and reconciliation requirements](phases/phase-02.md) |
 | 03 | [PostgreSQL state, materialization, oracle and recovery design](phases/phase-03.md) |
 | 04 | [Package, lockfile, test, Docker and on-prem CI foundation](phases/phase-04.md) |
-| 05 | Batch validation, revision rules and independent oracle |
+| 05 | [Batch validation, revision rules and independent oracle](phases/phase-05.md) |
 | 06 | Actual PostgreSQL and dbt materialization and interruption recovery |
 | 07 | Operator experience and reproducible end-to-end scenarios |
 | 08 | Local baseline, candidate measurements and tuning analysis |
