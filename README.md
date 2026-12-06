@@ -8,10 +8,12 @@ The initial scope is one trusted PostgreSQL instance with an owned schema, the p
 
 ## Quick start
 
-Install the wheel and pinned adapter dependencies using the [local deployment guide](docs/DEPLOYMENT.md). With PostgreSQL 17 `initdb` and `pg_ctl` on PATH, run the following from a source checkout or expanded source archive using the installed environment's interpreter.
+Install the wheel and pinned adapter dependencies using the [offline release installation guide](docs/DEPLOYMENT.md#verify-the-downloaded-install). With PostgreSQL 17 `initdb` and `pg_ctl` on PATH, run the following from a source checkout or expanded source archive using the installed environment's interpreter.
 
 ```sh
 python -I examples/replay.py
 ```
 
 The script starts and stops its own PostgreSQL cluster with a private Unix socket and no TCP listener. It sends the authored [batches](examples/fixtures) through the installed CLI, runs the real dbt models, reads actual rows over a separate PostgreSQL connection and verifies the published boundary. The late arrival changes December 1 from 10 to 16 units. Later movement and cancellation remove dates with no active keys. An exact replay preserves the existing sequence, and a conflicting revision is rejected in full. See [manual commands and recovery](docs/DEPLOYMENT.md#inspect-the-workflow).
+
+See [verified publication and crash replay](docs/DEPLOYMENT.md#verify-the-downloaded-install) for the archived package, pinned dependencies and an actual SIGKILL recovery. [Benchmark results](docs/evaluation/RESULTS.md) · [Release gates](docs/evaluation/RELEASE.md) · [Portfolio](docs/PORTFOLIO.md) · [Interview guide](docs/INTERVIEW.md)

@@ -11,3 +11,4 @@
 | 07 | [Operator replay](phases/phase-07.md) exercises the installed CLI, actual dbt, explicit boundaries and separate SQL in a disposable cluster. [PR #7](https://github.com/it0615/martreconcile/pull/7) records exact-head and merged checks. |
 | 08 | [Actual benchmark](phases/phase-08.md) compares date watermark, full rebuild and fixed affected-day DBT against separate full truth. [PR #8](https://github.com/it0615/martreconcile/pull/8) records verification. |
 | 09 | [Reliability](phases/phase-09.md) verifies stage ownership, restrictive cleanup, preserved state and bounded metadata audit. [PR #9](https://github.com/it0615/martreconcile/pull/9) records whole-source review and merged results. |
+| 10 | [Private release](phases/phase-10.md) adds exact-commit artifacts, a real dependency wheelhouse, independent installation and fault replay, and attributed career material. [PR #10](https://github.com/it0615/martreconcile/pull/10) records exact verification. |
