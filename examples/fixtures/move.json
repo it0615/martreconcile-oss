@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "batch_id": "move",
+  "events": [
+    {
+      "event_key": "B",
+      "revision": 2,
+      "operation": "upsert",
+      "event_day": "2026-12-02",
+      "units": 8
+    }
+  ]
+}

@@ -341,9 +341,15 @@ class Store:
                 "rows": [row.public() for row in self._read_mart(cursor)],
             }
 
-    def reconcile(self) -> dict[str, object]:
+    def reconcile(self, expected_sequence: int | None = None) -> dict[str, object]:
         with self._snapshot() as cursor:
             accepted, sequence = self._boundaries(cursor)
+            if expected_sequence is not None and sequence != expected_sequence:
+                raise MartError(
+                    "boundary_mismatch",
+                    expected_sequence=expected_sequence,
+                    published_sequence=sequence,
+                )
             actual = self._read_mart(cursor)
             expected = self._truth(cursor, sequence)
             return {
@@ -403,7 +409,7 @@ class Store:
                 raise MartError("dbt_failed")
             return successful
 
-    def _publish(self, sequence: int, stage: str) -> int:
+    def _publish(self, sequence: int, stage: str) -> list[str]:
         days = sql.Identifier(stage, "affected_days")
         staged = sql.Identifier(stage, "daily_stage")
         with self.connection, self.connection.cursor() as cursor:
@@ -415,8 +421,10 @@ class Store:
             )
             if cursor.fetchone() is not None:
                 raise MartError("reconciliation_failed")
-            cursor.execute(sql.SQL("SELECT count(*) FROM {}").format(days))
-            count = int(cursor.fetchone()[0])
+            cursor.execute(
+                sql.SQL("SELECT event_day FROM {} ORDER BY event_day").format(days)
+            )
+            affected = [day.isoformat() for (day,) in cursor.fetchall()]
             cursor.execute(
                 sql.SQL(
                     "DELETE FROM daily_mart WHERE event_day IN "
@@ -443,7 +451,7 @@ class Store:
                 "WHERE stage_schema = %s",
                 (stage,),
             )
-            return count
+            return affected
 
     def resume(self) -> dict[str, object]:
         applied = []
@@ -479,7 +487,8 @@ class Store:
                 applied.append(
                     {
                         "sequence": sequence,
-                        "affected_days": changed,
+                        "affected_days": len(changed),
+                        "dates": changed,
                         "models": list(models),
                     }
                 )

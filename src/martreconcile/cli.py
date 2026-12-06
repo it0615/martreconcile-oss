@@ -12,6 +12,18 @@ from .dbt_runtime import check_dbt
 from .engine import read_batch
 from .errors import MartError
 
+HINTS = {
+    "invalid_input": "Check the batch schema and explicit private Unix socket settings.",
+    "revision_conflict": "Inspect the existing revision and send a new higher version if needed.",
+    "batch_conflict": "Replay the original batch unchanged or plan a new batch ID.",
+    "busy": "Wait briefly and inspect status before retrying.",
+    "dbt_failed": "Run check-dbt, inspect status and resume after correcting the local condition.",
+    "connection_failed": "Check the owned PostgreSQL socket and local role.",
+    "invalid_state": "Check the initialized owned namespace before making writes.",
+    "reconciliation_failed": "Inspect the day differences and retain the current boundary.",
+    "boundary_mismatch": "Use the published sequence from status and reconcile that snapshot.",
+}
+
 
 class Parser(argparse.ArgumentParser):
     def error(self, message: str) -> NoReturn:
@@ -41,9 +53,13 @@ def parser() -> Parser:
         "file", type=Path
     )
     verbs.add_parser("resume", help="publish pending dbt batches")
-    verbs.add_parser("status", help="inspect accepted and published sequences")
+    status = verbs.add_parser("status", help="inspect accepted and published sequences")
+    status.add_argument("--format", choices=("json", "text"), default="json")
     verbs.add_parser("mart", help="read actual published daily rows")
-    verbs.add_parser("reconcile", help="compare with independent full replay")
+    reconcile = verbs.add_parser(
+        "reconcile", help="compare with independent full replay"
+    )
+    reconcile.add_argument("--expect-sequence", type=int)
     return command
 
 
@@ -68,7 +84,9 @@ def dispatch(args: argparse.Namespace) -> dict[str, object]:
             case "mart":
                 return app.mart()
             case "reconcile":
-                result = app.reconcile()
+                if args.expect_sequence is not None and args.expect_sequence < 0:
+                    raise MartError("invalid_input")
+                result = app.reconcile(args.expect_sequence)
                 if result["differences"]:
                     raise MartError("reconciliation_failed", **result)
                 return result
@@ -82,11 +100,26 @@ def main() -> int:
         if args.verb is None:
             command.print_help()
         else:
-            print(json.dumps(dispatch(args), separators=(",", ":")))
+            result = dispatch(args)
+            if args.verb == "status" and args.format == "text":
+                print(
+                    f"Accepted {result['accepted_sequence']}\n"
+                    f"Published {result['published_sequence']}\n"
+                    f"Pending {result['pending']}"
+                )
+            else:
+                print(json.dumps(result, separators=(",", ":")))
     except MartError as failure:
         print(
             json.dumps(
-                {"code": failure.code, **failure.details}, separators=(",", ":")
+                {
+                    "code": failure.code,
+                    "hint": HINTS.get(
+                        failure.code, "Inspect local status before retrying."
+                    ),
+                    **failure.details,
+                },
+                separators=(",", ":"),
             ),
             file=sys.stderr,
         )

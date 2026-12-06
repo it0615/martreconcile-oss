@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "batch_id": "conflict",
+  "events": [
+    {
+      "event_key": "C",
+      "revision": 1,
+      "operation": "upsert",
+      "event_day": "2026-12-01",
+      "units": 99
+    },
+    {
+      "event_key": "private-authored-canary-776",
+      "revision": 1,
+      "operation": "upsert",
+      "event_day": "2026-12-02",
+      "units": 1
+    }
+  ]
+}
