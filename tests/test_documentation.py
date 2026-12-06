@@ -72,6 +72,14 @@ PHASES = {
         "P09-R04": ("P09-T02", "P09-T03"),
         "P09-R05": ("P09-T03",),
     },
+    "10": {
+        "P10-R01": ("P10-T01", "P10-T04"),
+        "P10-R02": ("P10-T01", "P10-T02"),
+        "P10-R03": ("P10-T02", "P10-T03"),
+        "P10-R04": ("P10-T02", "P10-T03", "P10-T04"),
+        "P10-R05": ("P10-T03", "P10-T04"),
+        "P10-R06": ("P10-T01", "P10-T02", "P10-T04"),
+    },
 }
 
 
@@ -87,6 +95,7 @@ class DocumentationTests(unittest.TestCase):
             ROOT / "docs/RELIABILITY.md",
             ROOT / "docs/evaluation/PROTOCOL.md",
             ROOT / "docs/evaluation/RESULTS.md",
+            ROOT / "docs/evaluation/RELEASE.md",
             ROOT / "docs/adr/0001-staged-dbt-publish.md",
             ROOT / "docs/adr/0002-independent-oracle.md",
             *(
@@ -181,3 +190,20 @@ class DocumentationTests(unittest.TestCase):
             "After publication before response",
         ):
             self.assertIn(rule, spec)
+
+    def test_release_score_budget_and_traceability(self):
+        self.assertEqual(sum(len(requirements) for requirements in PHASES.values()), 53)
+        page = ROOT / "docs/evaluation/RELEASE.md"
+        self.assertTrue(page.is_file(), "Release gate evidence missing")
+        contents = page.read_text(encoding="utf-8")
+        self.assertEqual(
+            re.findall(r"^\| (G[1-8]) ", contents, re.MULTILINE),
+            [f"G{gate}" for gate in range(1, 9)],
+        )
+        points = [
+            int(value)
+            for value in re.findall(
+                r"^\| S[1-9] [^|]+ \| (\d+) \|", contents, re.MULTILINE
+            )
+        ]
+        self.assertEqual(points, [20, 15, 15, 15, 10, 10, 5, 5, 5])
