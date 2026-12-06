@@ -1,0 +1,16 @@
+# Roadmap
+
+| Phase | Scope |
+|---|---|
+| 01 | [Problem definition and market research](phases/phase-01.md) |
+| 02 | Batch, revision, daily mart and reconciliation requirements |
+| 03 | PostgreSQL state, materialization, oracle and recovery design |
+| 04 | Package, lockfile, test, Docker and on-prem CI foundation |
+| 05 | Batch validation, revision rules and independent oracle |
+| 06 | Actual PostgreSQL and dbt materialization and interruption recovery |
+| 07 | Operator experience and reproducible end-to-end scenarios |
+| 08 | Local baseline, candidate measurements and tuning analysis |
+| 09 | Reliability, local permissions and full independent source review |
+| 10 | Private release, independent reinstall, portfolio and interview guide |
+
+The next phase starts after the prior candidate's independent review, verified merge and post-merge regression. [Development progress](PROGRESS.md)
