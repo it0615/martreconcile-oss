@@ -9,7 +9,7 @@
 | 05 | [Batch validation, revision rules and independent oracle](phases/phase-05.md) |
 | 06 | [Actual PostgreSQL and dbt materialization and interruption recovery](phases/phase-06.md) |
 | 07 | [Operator experience and reproducible end-to-end scenarios](phases/phase-07.md) |
-| 08 | Local baseline, candidate measurements and tuning analysis |
+| 08 | [Local baseline, candidate measurements and tuning analysis](phases/phase-08.md) |
 | 09 | Reliability, local permissions and full independent source review |
 | 10 | Private release, independent reinstall, portfolio and interview guide |
 
