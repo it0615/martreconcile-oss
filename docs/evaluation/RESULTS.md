@@ -28,7 +28,7 @@ Each timing row is three new measured batches after fresh seeded warmups. The me
 | Candidate, dense | 3/3 | 3/3 | 40 | 1,177.21 / 1,179.89 | 0.849 | 1,170.10 |
 | Candidate two-thread trial, dense | 3/3 | 3/3 | 40 | 1,185.58 / 1,192.60 | 0.842 | 1,178.09 |
 
-The sparse and dense accepted workload fingerprints are `283f63268a8a9fe4fa5506cd66a4f6a3208325d8e957e882e4388f0c29f42e65` and `7a65fd8175f33d5c94f519b9a65e0d511dcfcc0d695ea80ba523610300b9ee94`. All routes and repetitions use the same corresponding fingerprints. Sparse watermark missed one day per trial; dense watermark misstated 39 days per trial. The watermark dates count comes from its actual delta view, the full route counts built daily rows, and the candidate records all affected replacement or deletion dates.
+The sparse and dense accepted workload fingerprints are `283f63268a8a9fe4fa5506cd66a4f6a3208325d8e957e882e4388f0c29f42e65` and `7a65fd8175f33d5c94f519b9a65e0d511dcfcc0d695ea80ba523610300b9ee94`. All routes and repetitions use the same corresponding fingerprints. The sparse watermark left one different value/count per trial, with zero missing dates. The dense watermark misstated 39 dates per trial. The watermark dates count comes from its actual delta view, the full route counts built daily rows, and the candidate records all affected replacement or deletion dates.
 
 Orchestrator peak RSS was **38,109,184 bytes**. Cumulative waited-child peak RSS was **182,779,904 bytes**. These are high-water values over the benchmark process and its waited child work. The PostgreSQL server's CPU and RSS were unmeasured. Peak figures cannot establish whole-host occupancy or sums.
 
