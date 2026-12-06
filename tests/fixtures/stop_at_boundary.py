@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 from martreconcile.db import Config, Store
-
 from martreconcile.engine import read_batch
 
 
