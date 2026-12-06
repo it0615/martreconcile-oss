@@ -1,6 +1,10 @@
 """Replay real installed MartReconcile against an isolated local PostgreSQL."""
 
+import argparse
 import json
+import select
+import signal
+import subprocess
 import sys
 from contextlib import closing
 from pathlib import Path
@@ -9,7 +13,7 @@ from psycopg2 import sql
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
-from postgres import Cluster
+from postgres import PORT, ROLE, Cluster
 
 SCHEMA = "mr_demo"
 EXPECTED = {
@@ -30,7 +34,73 @@ def direct_rows(cluster):
         return [[day.isoformat(), int(units), count] for day, units, count in cursor]
 
 
-def replay(cluster):
+def stop_after_dbt(cluster, source, sequence):
+    checkpoint = "before_publication"
+    child = ROOT / "tests/fixtures/stop_at_boundary.py"
+    with subprocess.Popen(
+        [
+            sys.executable,
+            "-I",
+            child,
+            cluster.socket,
+            str(PORT),
+            ROLE,
+            SCHEMA,
+            checkpoint,
+            source,
+        ],
+        cwd=cluster.root,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    ) as process:
+        try:
+            if not select.select([process.stdout], [], [], 40)[0]:
+                raise AssertionError("The real dbt checkpoint timed out")
+            if process.stdout.readline().strip() != checkpoint:
+                raise AssertionError("The real dbt checkpoint was not reached")
+            before = cluster.call(SCHEMA, "status")
+            if (
+                before["published_sequence"] != sequence - 1
+                or before["accepted_sequence"] != sequence
+                or direct_rows(cluster) != EXPECTED["initial"]
+            ):
+                raise AssertionError("The checkpoint exposed unpublished rows")
+            with closing(cluster.connect()) as db, db.cursor() as cursor:
+                cursor.execute(
+                    sql.SQL(
+                        "SELECT stage_schema FROM {} WHERE sequence = %s AND state = 'staged'"
+                    ).format(sql.Identifier(SCHEMA, "run_attempts")),
+                    (sequence,),
+                )
+                [(stage,)] = cursor.fetchall()
+                cursor.execute(
+                    sql.SQL("SELECT units::bigint, active_keys FROM {}").format(
+                        sql.Identifier(stage, "daily_stage")
+                    )
+                )
+                if cursor.fetchall() != [(16, 2)]:
+                    raise AssertionError("Unexpected real staged rows")
+            process.kill()
+            status = process.wait(timeout=8)
+            if status != -signal.SIGKILL:
+                raise AssertionError("The task-owned child did not receive SIGKILL")
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait(timeout=8)
+    return (
+        {
+            "checkpoint": checkpoint,
+            "child_status": status,
+            "before_sequence": before["published_sequence"],
+            "pending_sequence": before["accepted_sequence"],
+        },
+        stage,
+    )
+
+
+def replay(cluster, *, verify_recovery=False):
     def call(*arguments, expected=0):
         return cluster.call(SCHEMA, *arguments, expected=expected)
 
@@ -56,7 +126,25 @@ def replay(cluster):
                 raise AssertionError(
                     "Pending state cannot represent a published snapshot"
                 )
+        if label == "late" and verify_recovery:
+            interrupted, stage = stop_after_dbt(cluster, source, sequence)
         result = call("resume")
+        if label == "late" and verify_recovery:
+            audit = call("audit")
+            recorded = any(
+                row["sequence"] == sequence and row["state"] == "interrupted"
+                for row in audit["attempts"]
+            )
+            with closing(cluster.connect()) as db, db.cursor() as cursor:
+                cursor.execute("SELECT to_regnamespace(%s)", (stage,))
+                stage_removed = cursor.fetchone() == (None,)
+            if not recorded or not stage_removed:
+                raise AssertionError("The original staged attempt was not reconciled")
+            proofs["forced_interruption"] = {
+                **interrupted,
+                "after_sequence": result["published_sequence"],
+                "recorded_interruption": recorded,
+            }
         for attempt in result["applied"]:
             seen_models.update(attempt["models"])
         checked = call("reconcile", "--expect-sequence", str(sequence))
@@ -106,6 +194,13 @@ def replay(cluster):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--verify-recovery",
+        action="store_true",
+        help="stop the owned child after dbt staging before publication",
+    )
+    args = parser.parse_args()
     with Cluster() as owned:
-        result = replay(owned)
+        result = replay(owned, verify_recovery=args.verify_recovery)
     print(json.dumps({**result, "cluster_cleaned": not owned.root.exists()}, indent=2))
