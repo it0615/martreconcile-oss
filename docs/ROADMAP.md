@@ -11,6 +11,6 @@
 | 07 | [Operator experience and reproducible end-to-end scenarios](phases/phase-07.md) |
 | 08 | [Local baseline, candidate measurements and tuning analysis](phases/phase-08.md) |
 | 09 | [Reliability, local permissions and full independent source review](phases/phase-09.md) |
-| 10 | Private release, independent reinstall, portfolio and interview guide |
+| 10 | [Private release, independent reinstall, portfolio and interview guide](phases/phase-10.md) |
 
 The next phase starts after the prior candidate's independent review, verified merge and post-merge regression. [Development progress](PROGRESS.md)

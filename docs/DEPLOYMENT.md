@@ -60,3 +60,40 @@ A replay of `late.json` returns the original sequence 2. The authored `conflict.
 If PostgreSQL is unavailable, verify its private socket and the owned role. If dbt fails, run `check-dbt`, inspect the pending sequence and rerun `resume` after the local issue is fixed. If reconciliation fails, preserve the namespace and inspect the stated date set and boundary before applying more data. The disposable demo cleans its cluster. For a manual run retain or remove only the operator-owned schema under its normal maintenance procedure. No published case in this guide uses customer data or supports measured human usability.
 
 See [operational audit and safe ownership](RELIABILITY.md) for how to preserve state after interruption, inconsistency or a foreign staging object.
+
+## Prepare the offline assets
+
+On a macOS arm64 build host with CPython 3.11, populate the pinned application build cache. Build from the intended verified Git commit into a new output directory:
+
+```sh
+python3.11 scripts/build-release.py "$VERIFIED_COMMIT" dist/private-release --with-wheelhouse
+```
+
+The application wheel and source archive are built from the nominated Git tree. Dependency preparation may use the public package index and the upstream parser distribution endpoint before isolation. It checks hashes from `requirements.lock` and retains the downloaded third-party wheels, including embedded notices. The experimental parser's locked sdist supplies its own hash-verified, platform-specific wheel through its build backend. The Python application and wheelhouse use no online service when installed or run from those prepared artifacts.
+
+Provision a compatible PostgreSQL 17 server and command-line tools before disconnecting. The verified offline target has macOS 27.2.1 arm64, CPython 3.11.14 and PostgreSQL 17.6. An operator can prepare the approved PostgreSQL distribution and its linked runtime libraries through their OS packaging procedure, then verify that `initdb --version`, `pg_ctl --version` and `psql --version` report the intended version and the commands are on PATH. The wheelhouse contains Python dependencies. The PostgreSQL server comes from that prior OS preparation.
+
+## Verify the downloaded install
+
+Use an authorized GitHub account or a transfer from the private release, then disconnect or apply a network policy that permits only the local Unix socket for the replay.
+
+```sh
+gh release download v0.1.0 --repo it0615/martreconcile \
+  --pattern 'martreconcile-0.1.0-py3-none-any.whl' \
+  --pattern 'martreconcile-0.1.0-source.tar.gz' \
+  --pattern 'martreconcile-0.1.0-deps-macos-arm64-cp311.tar.gz' \
+  --pattern 'SHA256SUMS'
+shasum -a 256 -c SHA256SUMS
+tar -xzf martreconcile-0.1.0-deps-macos-arm64-cp311.tar.gz
+tar -xzf martreconcile-0.1.0-source.tar.gz
+(cd martreconcile-deps && shasum -a 256 -c SHA256SUMS)
+python3.11 -m venv .venv
+.venv/bin/python -m pip --isolated install --no-index --no-deps \
+  martreconcile-deps/*.whl martreconcile-0.1.0-py3-none-any.whl
+.venv/bin/python -m pip --isolated check
+.venv/bin/python -I -m martreconcile --version
+.venv/bin/python -I -m martreconcile check-dbt
+.venv/bin/python -I martreconcile-0.1.0/examples/replay.py --verify-recovery
+```
+
+The dependency archive contains the platform metadata, locked dependency manifest and their asset hashes. The command should report package 0.1.0, dbt-core 1.12.8 and adapter 1.11.0. Check that December 1 goes from 10 to 16 units, the moved and cancelled days disappear, exact replay stays at sequence 2, the conflict is rejected, and unrelated sentinel data is preserved. The recovery run pauses a task-owned process after real dbt writes its private stage, confirms the visible boundary is still 1 with sequence 2 accepted, kills only that child, and independently verifies the new result after resume. The disposable PostgreSQL cluster is removed by the runner. See the [independent release gates](evaluation/RELEASE.md).

@@ -73,3 +73,12 @@
 | P09-R03 | P09-A02, P09-A03 | [Bounded audit and operational workflow](RELIABILITY.md#trace-a-sequence) | P09-T01, P09-T03 |
 | P09-R04 | P09-A01, P09-A02, P09-A03 | [Direct reads during interruption and actual held lock](../tests/integration/test_postgres.py) | P09-T02, P09-T03 |
 | P09-R05 | P09-A03 | [Whole-source independent review gate](phases/phase-09.md#verification-report) | P09-T03 |
+
+| Requirement | Acceptance | Implementation or evidence | Checks |
+|---|---|---|---|
+| P10-R01 | P10-A01, P10-A03 | [Eight mandatory gates and complete history](evaluation/RELEASE.md), [source trace contract](../tests/test_documentation.py) | P10-T01, P10-T04 |
+| P10-R02 | P10-A01, P10-A02 | [Exact-source builders and wheelhouse](../scripts/build-release.py), [installed artifact test](../tests/e2e/test_release_assets.py), [private release](evaluation/RELEASE.md) | P10-T01, P10-T02 |
+| P10-R03 | P10-A02, P10-A03 | [Downloaded checksums, fresh environment and actual adapter/PG](DEPLOYMENT.md#verify-the-downloaded-install) | P10-T02, P10-T03 |
+| P10-R04 | P10-A02, P10-A03 | [Real dbt interrupted operator replay](../examples/replay.py), [external SQL verification](../tests/e2e/test_demo.py) | P10-T02, P10-T03, P10-T04 |
+| P10-R05 | P10-A02, P10-A03 | [Portfolio and measurements](PORTFOLIO.md), [1-/5-minute and reading guide](INTERVIEW.md), [actual setup](DEPLOYMENT.md) | P10-T03, P10-T04 |
+| P10-R06 | P10-A01, P10-A02, P10-A03 | [Independent score and artifacts](evaluation/RELEASE.md#scorecard), [scope](RELIABILITY.md), [exact tracked source](../tests/e2e/test_release_assets.py) | P10-T01, P10-T02, P10-T04 |
