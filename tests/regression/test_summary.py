@@ -51,3 +51,20 @@ class Summary(unittest.TestCase):
         self.assertEqual(result["semantic"]["watermark"]["rejected"], 1)
         self.assertEqual(result["semantic"]["watermark"]["different"], 1)
         self.assertEqual(result["controls_passed"], 1)
+
+    def test_committed_local_evidence_verifies_the_route_contrast(self):
+        import json
+        from pathlib import Path
+
+        from benchmarks.summarize import summarize
+
+        root = Path(__file__).resolve().parents[2]
+        data = json.loads((root / "benchmarks/results/local-postgres.json").read_text())
+        result = summarize(data)
+        self.assertEqual(len(data["semantic"]), 27)
+        self.assertEqual(len(data["timed"]), 21)
+        self.assertEqual(result["semantic"]["candidate"]["matched"], 7)
+        self.assertEqual(result["semantic"]["full"]["matched"], 7)
+        self.assertEqual(result["semantic"]["watermark"]["matched"], 1)
+        self.assertEqual(result["controls_passed"], 3)
+        self.assertTrue(data["owned_cluster_cleaned"])

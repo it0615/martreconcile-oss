@@ -56,3 +56,12 @@
 | P07-R02 | P07-A01, P07-A02 | [Boundary-aware CLI](../src/martreconcile/cli.py) and [actual published dates](../src/martreconcile/db.py) | P07-T01, P07-T02 |
 | P07-R03 | P07-A01, P07-A02 | [Authored batches](../examples/fixtures) and [separate SQL evidence](../tests/e2e/test_demo.py) | P07-T01, P07-T02, P07-T03 |
 | P07-R04 | P07-A02 | [Replay privacy](../tests/e2e/test_demo.py), [guide limitations](DEPLOYMENT.md#inspect-the-workflow) | P07-T02, P07-T03 |
+
+| Requirement | Acceptance | Implementation or evidence | Checks |
+|---|---|---|---|
+| P08-R01 | P08-A01, P08-A02 | [Frozen protocol](evaluation/PROTOCOL.md) | P08-T01, P08-T03 |
+| P08-R02 | P08-A01, P08-A03 | [Actual dbt routes and immutable independent truth](../benchmarks/evaluate.py) | P08-T01, P08-T02 |
+| P08-R03 | P08-A01, P08-A02, P08-A03 | [Deterministic scenarios and workload construction](../benchmarks/evaluate.py) | P08-T01, P08-T02 |
+| P08-R04 | P08-A01, P08-A02, P08-A03 | [Raw attempt and row evidence](../benchmarks/results/local-postgres.json), [quantitative results](evaluation/RESULTS.md) | P08-T01, P08-T02, P08-T03 |
+| P08-R05 | P08-A02, P08-A03 | [DBT thread experiment and decision](evaluation/RESULTS.md) | P08-T03 |
+| P08-R06 | P08-A01, P08-A02, P08-A03 | [Separate detector controls and recomputation](../benchmarks/summarize.py), [report](evaluation/RESULTS.md) | P08-T02, P08-T03 |
