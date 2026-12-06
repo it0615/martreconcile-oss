@@ -43,9 +43,15 @@ class DocumentationTests(unittest.TestCase):
             ROOT / "docs/DEPLOYMENT.md",
             ROOT / "docs/adr/0001-staged-dbt-publish.md",
             ROOT / "docs/adr/0002-independent-oracle.md",
-            *(ROOT / "docs" / name for name in (
-                "SPEC.md", "ROADMAP.md", "PROGRESS.md", "REQUIREMENTS_TRACEABILITY.md"
-            )),
+            *(
+                ROOT / "docs" / name
+                for name in (
+                    "SPEC.md",
+                    "ROADMAP.md",
+                    "PROGRESS.md",
+                    "REQUIREMENTS_TRACEABILITY.md",
+                )
+            ),
             *(ROOT / f"docs/phases/phase-{phase}.md" for phase in PHASES),
         ]
         for page in paths:
@@ -67,11 +73,14 @@ class DocumentationTests(unittest.TestCase):
                 file = ROOT / f"docs/phases/phase-{phase}.md"
                 self.assertTrue(file.is_file())
                 spec = file.read_text(encoding="utf-8")
-                self.assertEqual(set(re.findall(
-                    r"^\- \*\*(P\d{2}-R\d+)\*\*", spec, re.MULTILINE
-                )), set(mapping))
+                self.assertEqual(
+                    set(re.findall(r"^\- \*\*(P\d{2}-R\d+)\*\*", spec, re.MULTILINE)),
+                    set(mapping),
+                )
                 for requirement, checks in mapping.items():
-                    [row] = [line for line in rows if line.startswith(f"| {requirement} |")]
+                    [row] = [
+                        line for line in rows if line.startswith(f"| {requirement} |")
+                    ]
                     self.assertIsNotNone(LINK.search(row))
                     for check in checks:
                         self.assertIn(check, spec)
@@ -97,8 +106,15 @@ class DocumentationTests(unittest.TestCase):
 
     def test_input_revision_and_oracle_contract_is_explicit(self):
         spec = (ROOT / "docs/SPEC.md").read_text(encoding="utf-8")
-        for field in ("schema", "batch_id", "event_key", "revision", "operation",
-                      "event_day", "units"):
+        for field in (
+            "schema",
+            "batch_id",
+            "event_key",
+            "revision",
+            "operation",
+            "event_day",
+            "units",
+        ):
             self.assertIn(f"`{field}`", spec)
         for state in ("Accepted", "Published", "Verified"):
             self.assertIn(f"| {state} |", spec)
@@ -110,6 +126,12 @@ class DocumentationTests(unittest.TestCase):
         architecture = ROOT / "docs/ARCHITECTURE.md"
         self.assertTrue(architecture.is_file(), "Staging design missing")
         spec = architecture.read_text(encoding="utf-8")
-        for rule in ("private staging", "separate PostgreSQL sessions", "REPEATABLE READ",
-                     "advisory lock", "accepted_history", "After publication before response"):
+        for rule in (
+            "private staging",
+            "separate PostgreSQL sessions",
+            "REPEATABLE READ",
+            "advisory lock",
+            "accepted_history",
+            "After publication before response",
+        ):
             self.assertIn(rule, spec)
