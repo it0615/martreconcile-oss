@@ -42,7 +42,14 @@ def runtime_assets(source, assets, scratch, stem, env):
     pip = [build_env / "bin/python", "-m", "pip", "--isolated"]
     public = ["--index-url", "https://pypi.org/simple", "--disable-pip-version-check"]
     subprocess.run(
-        [*pip, "install", *public, "setuptools==84.1.0", "wheel==0.45.1"],
+        [
+            *pip,
+            "install",
+            *public,
+            "setuptools==84.1.0",
+            "wheel==0.45.1",
+            "packaging==26.4",
+        ],
         cwd=scratch,
         env=env,
         check=True,
@@ -79,7 +86,11 @@ def runtime_assets(source, assets, scratch, stem, env):
                 "architecture": platform.machine(),
                 "python": platform.python_version(),
                 "wheels": [file.name for file in wheels],
-                "build_tools": {"setuptools": "84.1.0", "wheel": "0.45.1"},
+                "build_tools": {
+                    "setuptools": "84.1.0",
+                    "wheel": "0.45.1",
+                    "packaging": "26.4",
+                },
             },
             indent=2,
         )
