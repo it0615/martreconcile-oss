@@ -23,6 +23,14 @@ PHASES = {
         "P02-R06": ("P02-T03",),
         "P02-R07": ("P02-T03",),
     },
+    "03": {
+        "P03-R01": ("P03-T01",),
+        "P03-R02": ("P03-T01",),
+        "P03-R03": ("P03-T01", "P03-T02"),
+        "P03-R04": ("P03-T02",),
+        "P03-R05": ("P03-T03",),
+        "P03-R06": ("P03-T03",),
+    },
 }
 
 
@@ -31,6 +39,10 @@ class DocumentationTests(unittest.TestCase):
         paths = [
             ROOT / "README.md",
             ROOT / "AGENTS.md",
+            ROOT / "docs/ARCHITECTURE.md",
+            ROOT / "docs/DEPLOYMENT.md",
+            ROOT / "docs/adr/0001-staged-dbt-publish.md",
+            ROOT / "docs/adr/0002-independent-oracle.md",
             *(ROOT / "docs" / name for name in (
                 "SPEC.md", "ROADMAP.md", "PROGRESS.md", "REQUIREMENTS_TRACEABILITY.md"
             )),
@@ -93,3 +105,11 @@ class DocumentationTests(unittest.TestCase):
         for category in ("missing", "extra", "different"):
             self.assertIn(f"`{category}`", spec)
         self.assertIn("| X v5 zero-quantity upsert | 2026-12-01 | 0 | 1 |", spec)
+
+    def test_dbt_and_publish_have_separate_transaction_boundaries(self):
+        architecture = ROOT / "docs/ARCHITECTURE.md"
+        self.assertTrue(architecture.is_file(), "Staging design missing")
+        spec = architecture.read_text(encoding="utf-8")
+        for rule in ("private staging", "separate PostgreSQL sessions", "REPEATABLE READ",
+                     "advisory lock", "accepted_history", "After publication before response"):
+            self.assertIn(rule, spec)
