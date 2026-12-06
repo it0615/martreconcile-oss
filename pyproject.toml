@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools==84.1.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "martreconcile"
+version = "0.1.0"
+description = "Reconcile late revisions in a local PostgreSQL and dbt mart"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = ["dbt-core==1.12.8", "dbt-postgres==1.11.0", "psycopg2-binary==2.9.13"]
+
+[project.scripts]
+martreconcile = "martreconcile.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+martreconcile = ["dbt_project/*.yml", "dbt_project/models/*", "dbt_project/macros/*"]
+
+[dependency-groups]
+dev = ["mypy==2.4.1", "ruff==0.17.6"]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
