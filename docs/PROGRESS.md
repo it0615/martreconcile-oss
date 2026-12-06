@@ -6,3 +6,4 @@
 | 02 | [Input and reconciliation contract](phases/phase-02.md) freezes strict types, revision and fingerprint semantics, work boundaries and exact differences. [PR #2](https://github.com/it0615/martreconcile/pull/2) records exact-state verification. |
 | 03 | [Architecture and design](phases/phase-03.md) separate dbt staging, PostgreSQL publication and independent replay. [PR #3](https://github.com/it0615/martreconcile/pull/3) records the reviewed head and main checks. |
 | 04 | [Package foundation](phases/phase-04.md) builds wheel/sdist, bundles fixed models and confirms actual adapter parsing without a database. [PR #4](https://github.com/it0615/martreconcile/pull/4) records exact head and merged checks. |
+| 05 | [Core engine](phases/phase-05.md) implements strict batch parsing, canonical fingerprint, revision conflict validation and an independent daily oracle. [PR #5](https://github.com/it0615/martreconcile/pull/5) records exact head and merged checks. |
