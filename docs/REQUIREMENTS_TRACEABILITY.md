@@ -41,3 +41,11 @@
 | P05-R03 | P05-A01, P05-A02 | [Independent full oracle](../src/martreconcile/oracle.py), [fixed and permuted inputs](../tests/unit/test_engine.py) | P05-T01, P05-T02, P05-T03 |
 | P05-R04 | P05-A02 | [Missing, extra and mismatched comparison](../src/martreconcile/oracle.py) | P05-T02, P05-T03 |
 | P05-R05 | P05-A01, P05-A02 | [Seeded exact integers and upgrade/delete checks](../tests/unit/test_engine.py) | P05-T01, P05-T02 |
+
+| Requirement | Acceptance | Implementation or evidence | Checks |
+|---|---|---|---|
+| P06-R01 | P06-A01, P06-A02 | [PostgreSQL ownership and version ledger](../src/martreconcile/db.py), [real contention tests](../tests/integration/test_postgres.py) | P06-T01, P06-T02 |
+| P06-R02 | P06-A01, P06-A02 | [Affected date model](../src/martreconcile/dbt_project/models/affected_days.sql), [daily stage model](../src/martreconcile/dbt_project/models/daily_stage.sql) | P06-T01, P06-T03 |
+| P06-R03 | P06-A02 | [Published transaction and resume](../src/martreconcile/db.py), [three real process stops](../tests/integration/test_postgres.py) | P06-T02, P06-T03 |
+| P06-R04 | P06-A01, P06-A02 | [Separate real connections and dbt failure](../tests/integration/test_postgres.py) | P06-T02, P06-T03 |
+| P06-R05 | P06-A01, P06-A02 | [Installed commands](../src/martreconcile/cli.py), [fixed dbt invocation](../src/martreconcile/dbt_runtime.py) | P06-T01, P06-T02, P06-T03 |

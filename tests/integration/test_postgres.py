@@ -125,6 +125,52 @@ class LocalPostgres(unittest.TestCase):
         self.assertEqual(self.rows(), [(D1, 10, 1)])
         self.assertEqual(self.pg.call(self.schema, "status")["accepted_sequence"], 1)
 
+    def test_different_batch_race_converges_and_preserves_unrelated_schema(self):
+        first = self.batch("one", event("same", 3, D1, 5))
+        second = self.batch("two", event("same", 2, D2, 8))
+        sentinel = "spare_" + uuid4().hex[:10]
+        with closing(self.pg.connect()) as db, db, db.cursor() as cursor:
+            cursor.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(sentinel)))
+            cursor.execute(
+                sql.SQL("CREATE TABLE {} (value integer)").format(
+                    sql.Identifier(sentinel, "retained")
+                )
+            )
+            cursor.execute(
+                sql.SQL("INSERT INTO {} VALUES (123)").format(
+                    sql.Identifier(sentinel, "retained")
+                )
+            )
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            calls = [
+                pool.submit(
+                    subprocess.run,
+                    self.pg.cli(self.schema, "ingest", path),
+                    capture_output=True,
+                    check=False,
+                    timeout=20,
+                )
+                for path in (first, second)
+            ]
+            for call in calls:
+                result = call.result(timeout=25)
+                if result.returncode != 0:
+                    self.assertEqual(json.loads(result.stderr)["code"], "busy")
+        identities = [
+            self.pg.call(self.schema, "ingest", path)["sequence"]
+            for path in (first, second)
+        ]
+        self.assertCountEqual(identities, [1, 2])
+        self.assertEqual(self.pg.call(self.schema, "resume")["published_sequence"], 2)
+        self.assertEqual(self.rows(), [(D1, 5, 1)])
+        with closing(self.pg.connect()) as db, db.cursor() as cursor:
+            cursor.execute(
+                sql.SQL("SELECT value FROM {}").format(
+                    sql.Identifier(sentinel, "retained")
+                )
+            )
+            self.assertEqual(cursor.fetchall(), [(123,)])
+
     def test_dbt_failure_leaves_published_boundary_then_resumes(self):
         self.apply(self.batch("initial", event("X", 1, D1, 10)))
         self.pg.call(self.schema, "ingest", self.batch("late", event("Y", 1, D1, 6)))
