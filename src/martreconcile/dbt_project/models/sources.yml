@@ -1,0 +1,6 @@
+version: 2
+sources:
+  - name: source_history
+    schema: "{{ var('source_schema', 'martreconcile') }}"
+    tables:
+      - name: accepted_history

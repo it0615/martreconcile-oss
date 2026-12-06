@@ -1,0 +1,22 @@
+name: MartReconcile on-prem CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: self-hosted
+    strategy:
+      matrix:
+        python: [python3.11, python3.13]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: ./scripts/ci.sh "${{ matrix.python }}"
+  container:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: ./scripts/container-smoke.sh

@@ -1,0 +1,2 @@
+include requirements.lock
+recursive-include src/martreconcile/dbt_project *.sql *.yml

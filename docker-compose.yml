@@ -1,0 +1,12 @@
+services:
+  martreconcile:
+    build: .
+    network_mode: none
+    ipc: private
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /state:rw,noexec,nosuid,nodev,uid=65534,gid=65534,mode=0700
