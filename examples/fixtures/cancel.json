@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "batch_id": "cancel",
+  "events": [
+    {
+      "event_key": "B",
+      "revision": 3,
+      "operation": "delete"
+    }
+  ]
+}

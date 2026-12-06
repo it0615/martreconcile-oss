@@ -10,8 +10,8 @@ export UV_PROJECT_ENVIRONMENT="$ci_tmp/tooling"
 
 "$ci_python" --version
 uv sync --offline --locked --no-install-project --python "$ci_python"
-"$UV_PROJECT_ENVIRONMENT/bin/ruff" check src tests benchmarks scripts
-"$UV_PROJECT_ENVIRONMENT/bin/ruff" format --check src tests benchmarks scripts
+"$UV_PROJECT_ENVIRONMENT/bin/ruff" check src tests benchmarks scripts examples
+"$UV_PROJECT_ENVIRONMENT/bin/ruff" format --check src tests benchmarks scripts examples
 "$UV_PROJECT_ENVIRONMENT/bin/mypy" src
 PYTHONPYCACHEPREFIX="$ci_tmp/pycache" "$ci_python" -m compileall -q src tests
 uv build --offline --python "$ci_python" --out-dir "$ci_tmp/dist"

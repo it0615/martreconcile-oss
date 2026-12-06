@@ -49,3 +49,10 @@
 | P06-R03 | P06-A02 | [Published transaction and resume](../src/martreconcile/db.py), [three real process stops](../tests/integration/test_postgres.py) | P06-T02, P06-T03 |
 | P06-R04 | P06-A01, P06-A02 | [Separate real connections and dbt failure](../tests/integration/test_postgres.py) | P06-T02, P06-T03 |
 | P06-R05 | P06-A01, P06-A02 | [Installed commands](../src/martreconcile/cli.py), [fixed dbt invocation](../src/martreconcile/dbt_runtime.py) | P06-T01, P06-T02, P06-T03 |
+
+| Requirement | Acceptance | Implementation or evidence | Checks |
+|---|---|---|---|
+| P07-R01 | P07-A01, P07-A02 | [Operator instructions](DEPLOYMENT.md#inspect-the-workflow), [installed demo](../examples/replay.py) | P07-T01, P07-T03 |
+| P07-R02 | P07-A01, P07-A02 | [Boundary-aware CLI](../src/martreconcile/cli.py) and [actual published dates](../src/martreconcile/db.py) | P07-T01, P07-T02 |
+| P07-R03 | P07-A01, P07-A02 | [Authored batches](../examples/fixtures) and [separate SQL evidence](../tests/e2e/test_demo.py) | P07-T01, P07-T02, P07-T03 |
+| P07-R04 | P07-A02 | [Replay privacy](../tests/e2e/test_demo.py), [guide limitations](DEPLOYMENT.md#inspect-the-workflow) | P07-T02, P07-T03 |

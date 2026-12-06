@@ -51,6 +51,12 @@ PHASES = {
         "P06-R04": ("P06-T02", "P06-T03"),
         "P06-R05": ("P06-T01", "P06-T02", "P06-T03"),
     },
+    "07": {
+        "P07-R01": ("P07-T01", "P07-T03"),
+        "P07-R02": ("P07-T01", "P07-T02"),
+        "P07-R03": ("P07-T01", "P07-T02", "P07-T03"),
+        "P07-R04": ("P07-T02", "P07-T03"),
+    },
 }
 
 
@@ -61,6 +67,8 @@ class DocumentationTests(unittest.TestCase):
             ROOT / "AGENTS.md",
             ROOT / "docs/ARCHITECTURE.md",
             ROOT / "docs/DEPLOYMENT.md",
+            ROOT / "docs/PORTFOLIO.md",
+            ROOT / "docs/INTERVIEW.md",
             ROOT / "docs/adr/0001-staged-dbt-publish.md",
             ROOT / "docs/adr/0002-independent-oracle.md",
             *(
