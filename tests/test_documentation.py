@@ -14,6 +14,15 @@ PHASES = {
         "P01-R04": ("P01-T02", "P01-T03"),
         "P01-R05": ("P01-T03",),
     },
+    "02": {
+        "P02-R01": ("P02-T01",),
+        "P02-R02": ("P02-T01", "P02-T02"),
+        "P02-R03": ("P02-T01", "P02-T02"),
+        "P02-R04": ("P02-T02", "P02-T03"),
+        "P02-R05": ("P02-T03",),
+        "P02-R06": ("P02-T03",),
+        "P02-R07": ("P02-T03",),
+    },
 }
 
 
@@ -73,3 +82,14 @@ class DocumentationTests(unittest.TestCase):
                 if tuple(fields[:2]) in expected:
                     observed[tuple(fields[:2])] = tuple(fields[2:4])
         self.assertEqual(observed, expected)
+
+    def test_input_revision_and_oracle_contract_is_explicit(self):
+        spec = (ROOT / "docs/SPEC.md").read_text(encoding="utf-8")
+        for field in ("schema", "batch_id", "event_key", "revision", "operation",
+                      "event_day", "units"):
+            self.assertIn(f"`{field}`", spec)
+        for state in ("Accepted", "Published", "Verified"):
+            self.assertIn(f"| {state} |", spec)
+        for category in ("missing", "extra", "different"):
+            self.assertIn(f"`{category}`", spec)
+        self.assertIn("| X v5 zero-quantity upsert | 2026-12-01 | 0 | 1 |", spec)
