@@ -24,6 +24,23 @@ from .oracle import Daily, compare, rebuild
 NAME = re.compile(r"[a-z_][a-z0-9_]{0,39}")
 SCHEMA = re.compile(r"mr_[a-z0-9_]{1,20}")
 MODELS = ("model.martreconcile.affected_days", "model.martreconcile.daily_stage")
+MANAGED_TABLES = {
+    "marker",
+    "batches",
+    "accepted_history",
+    "progress",
+    "daily_mart",
+    "run_attempts",
+}
+STAGE_MARKER = "martreconcile_stage_owner"
+STAGE_TABLES = {
+    STAGE_MARKER,
+    *(
+        model + suffix
+        for model in ("affected_days", "daily_stage")
+        for suffix in ("", "__dbt_tmp", "__dbt_backup")
+    ),
+}
 DDL = """
 CREATE TABLE marker (version int NOT NULL PRIMARY KEY CHECK (version = 1));
 INSERT INTO marker VALUES (1);
@@ -142,16 +159,20 @@ class Store:
         self.config = config
         self.connection: Any
         with _guard():
-            self.connection = psycopg2.connect(
-                host=str(config.socket),
-                port=config.port,
-                dbname=config.database,
-                user=config.user,
-                password="",
-                connect_timeout=5,
-                sslmode="disable",
-                options="-c statement_timeout=60000 -c lock_timeout=5000",
-            )
+            with TemporaryDirectory(prefix="mart-local-auth-") as temporary:
+                empty_passfile = Path(temporary) / "pgpass"
+                empty_passfile.touch(mode=0o600)
+                self.connection = psycopg2.connect(
+                    host=str(config.socket),
+                    port=config.port,
+                    dbname=config.database,
+                    user=config.user,
+                    password="",
+                    passfile=str(empty_passfile),
+                    connect_timeout=5,
+                    sslmode="disable",
+                    options="-c statement_timeout=60000 -c lock_timeout=5000",
+                )
             try:
                 with self.connection, self.connection.cursor() as cursor:
                     cursor.execute(
@@ -197,6 +218,14 @@ class Store:
         )
         owner = cursor.fetchone()
         if owner is None or not owner[0]:
+            raise MartError("invalid_state")
+        cursor.execute(
+            "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON c.relnamespace = n.oid "
+            "WHERE n.nspname = %s AND c.relkind = 'r' "
+            "AND c.relowner = n.nspowner AND c.relname = ANY(%s)",
+            (self.config.schema, sorted(MANAGED_TABLES)),
+        )
+        if {name for (name,) in cursor.fetchall()} != MANAGED_TABLES:
             raise MartError("invalid_state")
         cursor.execute("SELECT version FROM marker")
         if cursor.fetchall() != [(1,)]:
@@ -360,12 +389,92 @@ class Store:
                 "expected_rows": len(expected),
             }
 
+    def audit(self, limit: int) -> dict[str, object]:
+        if not 1 <= limit <= 100:
+            raise MartError("invalid_input")
+        with self._snapshot() as cursor:
+            accepted, published = self._boundaries(cursor)
+            cursor.execute(
+                "SELECT sequence, batch_id, fingerprint, input_count, new_count FROM batches "
+                "ORDER BY sequence DESC LIMIT %s",
+                (limit,),
+            )
+            batches = [
+                {
+                    "sequence": sequence,
+                    "batch_id": identifier,
+                    "fingerprint": fingerprint,
+                    "input_count": incoming,
+                    "new_count": novel,
+                    "status": "published" if sequence <= published else "pending",
+                }
+                for sequence, identifier, fingerprint, incoming, novel in reversed(
+                    cursor.fetchall()
+                )
+            ]
+            cursor.execute(
+                "SELECT sequence, state, started_at, finished_at FROM run_attempts "
+                "ORDER BY started_at DESC, stage_schema DESC LIMIT %s",
+                (limit,),
+            )
+            attempts = [
+                {
+                    "sequence": sequence,
+                    "state": state,
+                    "started_at": started.isoformat(),
+                    "finished_at": finished.isoformat() if finished else None,
+                }
+                for sequence, state, started, finished in reversed(cursor.fetchall())
+            ]
+            return {
+                "accepted_sequence": accepted,
+                "published_sequence": published,
+                "limit": limit,
+                "batches": batches,
+                "attempts": attempts,
+            }
+
     def _drop_stage(self, cursor: Any, stage: str) -> None:
         if not re.fullmatch(re.escape(self.config.schema) + r"_w_[0-9a-f]{12}", stage):
             raise MartError("invalid_state")
         cursor.execute(
-            sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(stage))
+            "SELECT nspowner = (SELECT oid FROM pg_roles WHERE rolname = current_user) "
+            "FROM pg_namespace WHERE nspname = %s",
+            (stage,),
         )
+        namespace = cursor.fetchone()
+        if namespace is None:
+            return
+        if not namespace[0]:
+            raise MartError("invalid_state")
+        cursor.execute(
+            "SELECT c.relname, c.relkind, c.relowner = n.nspowner "
+            "FROM pg_class c JOIN pg_namespace n ON c.relnamespace = n.oid "
+            "WHERE n.nspname = %s AND c.relkind NOT IN ('i', 'I', 't')",
+            (stage,),
+        )
+        contents = cursor.fetchall()
+        if not any(name == STAGE_MARKER for name, _, _ in contents) or any(
+            name not in STAGE_TABLES or kind != "r" or not owned
+            for name, kind, owned in contents
+        ):
+            raise MartError("invalid_state")
+        cursor.execute(
+            "SELECT sequence FROM run_attempts WHERE stage_schema = %s", (stage,)
+        )
+        attempt = cursor.fetchone()
+        cursor.execute(
+            sql.SQL("SELECT managed_schema, sequence FROM {}").format(
+                sql.Identifier(stage, STAGE_MARKER)
+            )
+        )
+        if attempt is None or cursor.fetchall() != [(self.config.schema, attempt[0])]:
+            raise MartError("invalid_state")
+        for name, _, _ in contents:
+            cursor.execute(
+                sql.SQL("DROP TABLE {} RESTRICT").format(sql.Identifier(stage, name))
+            )
+        cursor.execute(sql.SQL("DROP SCHEMA {} RESTRICT").format(sql.Identifier(stage)))
 
     def _clean_stale(self, cursor: Any) -> None:
         cursor.execute("SELECT stage_schema FROM run_attempts WHERE state = 'staged'")
@@ -465,6 +574,16 @@ class Store:
                 with self.connection, self.connection.cursor() as cursor:
                     cursor.execute(
                         sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(stage))
+                    )
+                    marker = sql.Identifier(stage, STAGE_MARKER)
+                    cursor.execute(
+                        sql.SQL(
+                            "CREATE TABLE {} (managed_schema text NOT NULL, sequence bigint NOT NULL)"
+                        ).format(marker)
+                    )
+                    cursor.execute(
+                        sql.SQL("INSERT INTO {} VALUES (%s, %s)").format(marker),
+                        (self.config.schema, sequence),
                     )
                     cursor.execute(
                         "INSERT INTO run_attempts (stage_schema, sequence, state) VALUES (%s, %s, 'staged')",

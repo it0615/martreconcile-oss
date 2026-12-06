@@ -10,3 +10,4 @@
 | 06 | [Actual PostgreSQL and dbt](phases/phase-06.md) connect accepted revisions, fixed staged models, atomic verified publication and real interruption recovery. [PR #6](https://github.com/it0615/martreconcile/pull/6) records the independent head and merged results. |
 | 07 | [Operator replay](phases/phase-07.md) exercises the installed CLI, actual dbt, explicit boundaries and separate SQL in a disposable cluster. [PR #7](https://github.com/it0615/martreconcile/pull/7) records exact-head and merged checks. |
 | 08 | [Actual benchmark](phases/phase-08.md) compares date watermark, full rebuild and fixed affected-day DBT against separate full truth. [PR #8](https://github.com/it0615/martreconcile/pull/8) records verification. |
+| 09 | [Reliability](phases/phase-09.md) verifies stage ownership, restrictive cleanup, preserved state and bounded metadata audit. [PR #9](https://github.com/it0615/martreconcile/pull/9) records whole-source review and merged results. |

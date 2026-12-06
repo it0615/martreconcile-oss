@@ -245,3 +245,82 @@ class LocalPostgres(unittest.TestCase):
                     self.pg.call(self.schema, "reconcile")["differences"], []
                 )
                 self.assertEqual(self.rows(), [(D1, sum(range(1, index + 1)), index)])
+
+    def test_legacy_attempt_without_ownership_proof_preserves_schema(self):
+        accepted = self.pg.call(
+            self.schema, "ingest", self.batch("pending", event("A", 1, D1, 5))
+        )
+        stage = self.schema + "_w_deadbeef0001"
+        attempts = sql.Identifier(self.schema, "run_attempts")
+        sentinel = sql.Identifier(stage, "unrelated")
+        with closing(self.pg.connect()) as db, db, db.cursor() as cursor:
+            cursor.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(stage)))
+            cursor.execute(sql.SQL("CREATE TABLE {} (value int)").format(sentinel))
+            cursor.execute(sql.SQL("INSERT INTO {} VALUES (816)").format(sentinel))
+            cursor.execute(
+                sql.SQL(
+                    "INSERT INTO {} (stage_schema,sequence,state) "
+                    "VALUES (%s,%s,'staged')"
+                ).format(attempts),
+                (stage, accepted["sequence"]),
+            )
+        self.assertEqual(
+            self.pg.call(self.schema, "resume", expected=2)["code"], "invalid_state"
+        )
+        self.assertEqual(self.rows(), [])
+        self.assertEqual(self.pg.call(self.schema, "status")["published_sequence"], 0)
+        with closing(self.pg.connect()) as db, db, db.cursor() as cursor:
+            cursor.execute(sql.SQL("SELECT value FROM {}").format(sentinel))
+            self.assertEqual(cursor.fetchall(), [(816,)])
+            cursor.execute(
+                sql.SQL(
+                    "UPDATE {} SET state = 'interrupted' WHERE stage_schema = %s"
+                ).format(attempts),
+                (stage,),
+            )
+        self.assertEqual(self.pg.call(self.schema, "resume")["published_sequence"], 1)
+        self.assertEqual(self.rows(), [(D1, 5, 1)])
+
+    def test_bounded_audit_correlates_actual_block_and_publication_without_payload(
+        self,
+    ):
+        canary = "unpublished-private-event-marker-472"
+        first = self.batch("one", event(canary, 1, D1, 7))
+        self.pg.call(self.schema, "ingest", first)
+        lock = f"martreconcile:postgres:{self.schema}"
+        with closing(self.pg.connect()) as db, db, db.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_lock(hashtextextended(%s, 0))", (lock,))
+            self.assertEqual(
+                self.pg.call(self.schema, "resume", expected=2)["code"], "busy"
+            )
+            during = self.pg.call(self.schema, "audit", "--limit", "1")
+            self.assertEqual(during["published_sequence"], 0)
+            self.assertEqual(during["batches"][0]["status"], "pending")
+            self.assertEqual(self.rows(), [])
+        self.pg.call(self.schema, "resume")
+        audit = self.pg.call(self.schema, "audit", "--limit", "1")
+        self.assertEqual(audit["published_sequence"], 1)
+        self.assertEqual(audit["batches"][0]["status"], "published")
+        self.assertEqual(audit["attempts"][0]["state"], "published")
+        self.assertEqual(audit["attempts"][0]["sequence"], 1)
+        self.assertNotIn(canary, json.dumps(audit))
+        self.assertNotIn(str(self.pg.socket), json.dumps(audit))
+        self.assertEqual(self.rows(), [(D1, 7, 1)])
+
+    def test_init_refuses_partly_damaged_product_schema(self):
+        history = sql.Identifier(self.schema, "accepted_history")
+        with closing(self.pg.connect()) as db, db, db.cursor() as cursor:
+            cursor.execute(
+                sql.SQL("ALTER TABLE {} RENAME TO retained_history").format(history)
+            )
+        self.assertEqual(
+            self.pg.call(self.schema, "init", expected=2)["code"], "invalid_state"
+        )
+        with closing(self.pg.connect()) as db, db.cursor() as cursor:
+            cursor.execute(
+                "SELECT to_regclass(%s), to_regclass(%s)",
+                (f"{self.schema}.retained_history", f"{self.schema}.accepted_history"),
+            )
+            retained, recreated = cursor.fetchone()
+            self.assertIsNotNone(retained)
+            self.assertIsNone(recreated)

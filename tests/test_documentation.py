@@ -65,6 +65,13 @@ PHASES = {
         "P08-R05": ("P08-T03",),
         "P08-R06": ("P08-T02", "P08-T03"),
     },
+    "09": {
+        "P09-R01": ("P09-T01", "P09-T03"),
+        "P09-R02": ("P09-T01", "P09-T02", "P09-T03"),
+        "P09-R03": ("P09-T01", "P09-T03"),
+        "P09-R04": ("P09-T02", "P09-T03"),
+        "P09-R05": ("P09-T03",),
+    },
 }
 
 
@@ -77,6 +84,7 @@ class DocumentationTests(unittest.TestCase):
             ROOT / "docs/DEPLOYMENT.md",
             ROOT / "docs/PORTFOLIO.md",
             ROOT / "docs/INTERVIEW.md",
+            ROOT / "docs/RELIABILITY.md",
             ROOT / "docs/evaluation/PROTOCOL.md",
             ROOT / "docs/evaluation/RESULTS.md",
             ROOT / "docs/adr/0001-staged-dbt-publish.md",
