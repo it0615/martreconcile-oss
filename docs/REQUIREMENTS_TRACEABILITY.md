@@ -17,3 +17,12 @@
 | P02-R05 | P02-A03 | [Read and commit boundaries](SPEC.md#operator-commands-and-read-boundaries) · P06 recovery | P02-T03 |
 | P02-R06 | P02-A02, P02-A03 | [Independent reconciliation](SPEC.md#operator-commands-and-read-boundaries) · P05 oracle/P06 PostgreSQL | P02-T03 |
 | P02-R07 | P02-A03 | [Commands and stable errors](SPEC.md#operator-commands-and-read-boundaries) · P07/P09 operation | P02-T03 |
+
+| Requirement | Acceptance | Implementation or evidence | Checks |
+|---|---|---|---|
+| P03-R01 | P03-A01, P03-A02 | [Relation and writer table](ARCHITECTURE.md#sources-and-publication) | P03-T01 |
+| P03-R02 | P03-A01, P03-A02 | [Affected days and stale row removal](adr/0001-staged-dbt-publish.md) | P03-T01 |
+| P03-R03 | P03-A01, P03-A02 | [Separate stages and publication interruption](ARCHITECTURE.md#process-interruption) | P03-T01, P03-T02 |
+| P03-R04 | P03-A02, P03-A03 | [Full independent oracle and snapshot](adr/0002-independent-oracle.md) | P03-T02 |
+| P03-R05 | P03-A03 | [Owned local runtime](DEPLOYMENT.md), [trust boundary](ARCHITECTURE.md#independent-comparison-and-trust) | P03-T03 |
+| P03-R06 | P03-A03 | [Candidate and baseline choices](adr/0001-staged-dbt-publish.md), [independent oracle](adr/0002-independent-oracle.md) | P03-T03 |

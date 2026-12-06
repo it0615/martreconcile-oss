@@ -4,7 +4,7 @@
 |---|---|
 | 01 | [Problem definition and market research](phases/phase-01.md) |
 | 02 | [Batch, revision, daily mart and reconciliation requirements](phases/phase-02.md) |
-| 03 | PostgreSQL state, materialization, oracle and recovery design |
+| 03 | [PostgreSQL state, materialization, oracle and recovery design](phases/phase-03.md) |
 | 04 | Package, lockfile, test, Docker and on-prem CI foundation |
 | 05 | Batch validation, revision rules and independent oracle |
 | 06 | Actual PostgreSQL and dbt materialization and interruption recovery |
