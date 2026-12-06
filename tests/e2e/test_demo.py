@@ -44,3 +44,27 @@ class Demo(unittest.TestCase):
         self.assertTrue(proof["cluster_cleaned"])
         self.assertNotIn("private-authored-canary-776", result.stdout.decode())
         self.assertNotIn("mr-pg-", result.stdout.decode())
+
+    def test_release_demo_recovers_from_a_real_dbt_stage_stop(self):
+        script = ROOT / "examples/replay.py"
+        with TemporaryDirectory() as empty:
+            report = subprocess.check_output(
+                [sys.executable, "-I", script, "--verify-recovery"],
+                cwd=empty,
+                text=True,
+                timeout=85,
+            )
+        proof = json.loads(report)
+        self.assertEqual(
+            proof["forced_interruption"],
+            {
+                "checkpoint": "before_publication",
+                "child_status": -9,
+                "before_sequence": 1,
+                "pending_sequence": 2,
+                "after_sequence": 2,
+                "recorded_interruption": True,
+            },
+        )
+        self.assertEqual(proof["late_rows"][0], ["2026-12-01", 16, 2])
+        self.assertTrue(proof["cluster_cleaned"])
