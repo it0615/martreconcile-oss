@@ -19,3 +19,9 @@ uv sync --locked --no-install-project --python python3.13
 ```
 
 Cache preparation may access the package index. CI installs into a fresh venv from its build and cache with network access disabled, then verifies the actual bundled dbt project parser and adapter. The container build needs the base image and pinned wheel dependencies. Runtime installation and container execution use no network. Container checks run under UID 65534 with a read-only root and a private tmpfs. dbt uses a private container IPC namespace for its adapter semaphore. Parse accesses no database.
+
+## PostgreSQL publication scope
+
+Set explicit `--socket`, `--port`, `--database`, `--user` and `--schema` before subcommands. The socket directory and socket must be owned by the current OS user, and the directory must be private. Schema names begin with `mr_` and contain 1–20 subsequent lowercase ASCII letters, digits or underscores. Use a task-owned database or namespace. The PostgreSQL role needs permission to create its managed schema and private working schemas. A pre-existing schema without the current owner's product marker is rejected.
+
+Use `init` once for the owned schema. Ingest a local batch with `ingest FILE`, then run `resume`. Actual installed dbt runs the fixed affected-day and daily replacement models through a bounded child with PostgreSQL statement and lock timeouts. The application checks the tentative whole mart against independent full truth before committing daily rows and progress together. Read `status`, `mart` and `reconcile` for the accepted/published boundary, observed rows and independent exact comparison. A later resume processes only sequences beyond the durable published marker.

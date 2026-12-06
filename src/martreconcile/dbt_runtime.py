@@ -19,6 +19,8 @@ def invoke_dbt(
     profile: dict[str, object],
     command: str,
     variables: dict[str, object],
+    *,
+    models: tuple[str, ...] = (),
 ) -> None:
     (working / "profiles.yml").write_text(
         json.dumps(
@@ -35,6 +37,7 @@ def invoke_dbt(
     environment["DBT_SEND_ANONYMOUS_USAGE_STATS"] = "false"
     environment["DO_NOT_TRACK"] = "1"
     environment["PGOPTIONS"] = "-c statement_timeout=60000 -c lock_timeout=5000"
+    selector = ("--select", *models) if models else ()
     process = subprocess.run(
         [
             Path(sys.executable).with_name("dbt"),
@@ -52,6 +55,7 @@ def invoke_dbt(
             working / "logs",
             "--vars",
             json.dumps(variables),
+            *selector,
         ],
         cwd=working,
         capture_output=True,
