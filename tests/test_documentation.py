@@ -1,0 +1,75 @@
+"""Check that problem statements and expected mart rows can be traced."""
+
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LINK = re.compile(r"\[[^\]\n]+\]\(([^)\n]+)\)")
+PHASES = {
+    "01": {
+        "P01-R01": ("P01-T01", "P01-T02"),
+        "P01-R02": ("P01-T01",),
+        "P01-R03": ("P01-T01", "P01-T03"),
+        "P01-R04": ("P01-T02", "P01-T03"),
+        "P01-R05": ("P01-T03",),
+    },
+}
+
+
+class DocumentationTests(unittest.TestCase):
+    def test_required_documents_and_local_links(self):
+        paths = [
+            ROOT / "README.md",
+            ROOT / "AGENTS.md",
+            *(ROOT / "docs" / name for name in (
+                "SPEC.md", "ROADMAP.md", "PROGRESS.md", "REQUIREMENTS_TRACEABILITY.md"
+            )),
+            *(ROOT / f"docs/phases/phase-{phase}.md" for phase in PHASES),
+        ]
+        for page in paths:
+            with self.subTest(page=page.name):
+                self.assertTrue(page.is_file(), f"Missing {page.name}")
+                for link in LINK.findall(page.read_text(encoding="utf-8")):
+                    if link.startswith(("https://", "#")):
+                        continue
+                    target = (page.parent / link.split("#", 1)[0]).resolve()
+                    self.assertTrue(target.is_relative_to(ROOT))
+                    self.assertTrue(target.exists(), f"{page.name} -> {link}")
+
+    def test_phase_requirements_point_to_documented_checks(self):
+        table = ROOT / "docs/REQUIREMENTS_TRACEABILITY.md"
+        self.assertTrue(table.is_file(), "Traceability table missing")
+        rows = table.read_text(encoding="utf-8").splitlines()
+        for phase, mapping in PHASES.items():
+            with self.subTest(phase=phase):
+                file = ROOT / f"docs/phases/phase-{phase}.md"
+                self.assertTrue(file.is_file())
+                spec = file.read_text(encoding="utf-8")
+                self.assertEqual(set(re.findall(
+                    r"^\- \*\*(P\d{2}-R\d+)\*\*", spec, re.MULTILINE
+                )), set(mapping))
+                for requirement, checks in mapping.items():
+                    [row] = [line for line in rows if line.startswith(f"| {requirement} |")]
+                    self.assertIsNotNone(LINK.search(row))
+                    for check in checks:
+                        self.assertIn(check, spec)
+                        self.assertIn(check, row)
+
+    def test_mart_examples_distinguish_missing_rows_and_value_errors(self):
+        spec = ROOT / "docs/SPEC.md"
+        self.assertTrue(spec.is_file(), "Product specification missing")
+        expected = {
+            ("Initial", "2026-12-01"): ("10", "1"),
+            ("Late arrival", "2026-12-01"): ("16", "2"),
+            ("Late arrival", "2026-12-03"): ("8", "1"),
+            ("Correction moves last key", "2026-12-03"): ("absent", "absent"),
+            ("Cancellation removes last key", "2026-12-02"): ("absent", "absent"),
+        }
+        observed = {}
+        for line in spec.read_text(encoding="utf-8").splitlines():
+            if line.startswith("|"):
+                fields = [field.strip() for field in line.strip("|").split("|")]
+                if tuple(fields[:2]) in expected:
+                    observed[tuple(fields[:2])] = tuple(fields[2:4])
+        self.assertEqual(observed, expected)
