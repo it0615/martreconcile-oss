@@ -56,6 +56,10 @@ def parser() -> Parser:
     status = verbs.add_parser("status", help="inspect accepted and published sequences")
     status.add_argument("--format", choices=("json", "text"), default="json")
     verbs.add_parser("mart", help="read actual published daily rows")
+    audit = verbs.add_parser(
+        "audit", help="inspect bounded batch and materialization evidence"
+    )
+    audit.add_argument("--limit", type=int, default=20)
     reconcile = verbs.add_parser(
         "reconcile", help="compare with independent full replay"
     )
@@ -83,6 +87,8 @@ def dispatch(args: argparse.Namespace) -> dict[str, object]:
                 return app.status()
             case "mart":
                 return app.mart()
+            case "audit":
+                return app.audit(args.limit)
             case "reconcile":
                 if args.expect_sequence is not None and args.expect_sequence < 0:
                     raise MartError("invalid_input")

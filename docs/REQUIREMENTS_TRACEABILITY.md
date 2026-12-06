@@ -65,3 +65,11 @@
 | P08-R04 | P08-A01, P08-A02, P08-A03 | [Raw attempt and row evidence](../benchmarks/results/local-postgres.json), [quantitative results](evaluation/RESULTS.md) | P08-T01, P08-T02, P08-T03 |
 | P08-R05 | P08-A02, P08-A03 | [DBT thread experiment and decision](evaluation/RESULTS.md) | P08-T03 |
 | P08-R06 | P08-A01, P08-A02, P08-A03 | [Separate detector controls and recomputation](../benchmarks/summarize.py), [report](evaluation/RESULTS.md) | P08-T02, P08-T03 |
+
+| Requirement | Acceptance | Implementation or evidence | Checks |
+|---|---|---|---|
+| P09-R01 | P09-A01, P09-A02, P09-A03 | [Owner and input boundaries](RELIABILITY.md#owned-scope), [fixed child invocation](../src/martreconcile/dbt_runtime.py) | P09-T01, P09-T03 |
+| P09-R02 | P09-A01, P09-A02, P09-A03 | [Owned stage handling](../src/martreconcile/db.py) and [actual PG regressions](../tests/integration/test_postgres.py) | P09-T01, P09-T02, P09-T03 |
+| P09-R03 | P09-A02, P09-A03 | [Bounded audit and operational workflow](RELIABILITY.md#trace-a-sequence) | P09-T01, P09-T03 |
+| P09-R04 | P09-A01, P09-A02, P09-A03 | [Direct reads during interruption and actual held lock](../tests/integration/test_postgres.py) | P09-T02, P09-T03 |
+| P09-R05 | P09-A03 | [Whole-source independent review gate](phases/phase-09.md#verification-report) | P09-T03 |

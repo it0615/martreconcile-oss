@@ -66,6 +66,7 @@ The CLI connects to a local PostgreSQL Unix socket using explicit connection and
 | `resume` | Process accepted batches in order and atomically publish each completed mart boundary. |
 | `status` | Report accepted and published boundaries and pending work. |
 | `mart` | Read actual published PostgreSQL daily rows with the published boundary. |
+| `audit [--limit N]` | Read bounded batch and dbt attempt metadata in one published snapshot. |
 | `reconcile` | Compare those rows against a separately implemented full replay of immutable events at that same published boundary. |
 
 | State | Meaning after interruption |

@@ -36,6 +36,9 @@ def invoke_dbt(
     }
     environment["DBT_SEND_ANONYMOUS_USAGE_STATS"] = "false"
     environment["DO_NOT_TRACK"] = "1"
+    empty_passfile = working / "pgpass"
+    empty_passfile.touch(mode=0o600)
+    environment["PGPASSFILE"] = str(empty_passfile)
     environment["PGOPTIONS"] = "-c statement_timeout=60000 -c lock_timeout=5000"
     selector = ("--select", *models) if models else ()
     process = subprocess.run(
