@@ -26,7 +26,9 @@ def server_environment(inherited=os.environ):
 
 class Cluster:
     def __init__(self):
-        self.temporary = TemporaryDirectory(prefix="mr-pg-", dir="/tmp")
+        self.temporary = TemporaryDirectory(
+            prefix="mr-pg-", dir=os.environ.get("MART_TEST_CLUSTERS", "/tmp")
+        )
         self.root = Path(self.temporary.name)
         self.socket = self.root / "socket"
         self.socket.mkdir(mode=0o700)
