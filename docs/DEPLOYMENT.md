@@ -28,7 +28,7 @@ Use `init` once for the owned schema. Ingest a local batch with `ingest FILE`, t
 
 ## Inspect the workflow
 
-For the shortest isolated demonstration, install the package and run `python -I examples/replay.py` from the source tree. It owns the temporary server, validates authored batches in [the source examples](../examples/fixtures), reads the mart from a separate connection and stops its completed cluster. It needs PostgreSQL 17 binaries on PATH and the installed package's dbt adapter. The test role is generated for its own private socket.
+For the shortest isolated demonstration, install the package and run `python -I examples/replay.py` from the source tree. It owns the temporary server, validates authored batches in [the source examples](../examples/fixtures), reads the mart from a separate connection and stops its completed cluster. It needs PostgreSQL 17 binaries on PATH and the installed package's dbt adapter. The test role is generated for its own private socket. The runner sets `LC_ALL=C` for its server. When you start your own PostgreSQL 17 on macOS from a shell with neither `LC_ALL` nor `LANG`, set one first, or the server stops with `postmaster became multithreaded during startup`.
 
 For manual operation against a separately provisioned owned local PostgreSQL, set `MART_SOCKET`, `MART_PORT`, `MART_DB` and `MART_ROLE` to that instance. Use an owned schema such as `mr_demo`.
 

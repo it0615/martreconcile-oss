@@ -1,6 +1,7 @@
 """Create and stop a task-owned PostgreSQL cluster with a private Unix socket."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -11,6 +12,16 @@ import psycopg2
 
 ROLE = "mart_operator"
 PORT = 5437
+
+
+def server_environment(inherited=os.environ):
+    """Give PostgreSQL a locale that exists on every platform.
+
+    With LC_ALL and LANG unset, macOS resolves the default locale through a
+    framework that starts a thread, and PostgreSQL 17 refuses to run. "C" is
+    always defined and matches the cluster's --no-locale setting.
+    """
+    return {**inherited, "LC_ALL": "C"}
 
 
 class Cluster:
@@ -42,6 +53,7 @@ class Cluster:
                     "UTF8",
                 ],
                 cwd=self.root,
+                env=server_environment(),
                 capture_output=True,
                 check=True,
                 timeout=25,
@@ -62,6 +74,7 @@ class Cluster:
                     "start",
                 ],
                 cwd=self.root,
+                env=server_environment(),
                 capture_output=True,
                 check=True,
                 timeout=25,
@@ -76,6 +89,7 @@ class Cluster:
             subprocess.run(
                 [self.pg_ctl, "-D", self.data, "-m", "fast", "-w", "stop"],
                 cwd=self.root,
+                env=server_environment(),
                 capture_output=True,
                 check=True,
                 timeout=25,
