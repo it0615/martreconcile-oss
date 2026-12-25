@@ -72,21 +72,26 @@ def compare(
 
 
 @dataclass(frozen=True)
-class Cause:
-    """The first batch whose effect on one wrong day is absent from the mart."""
+class BoundaryMatch:
+    """The last batch boundary at which one wrong day's actual value was true.
+
+    The value equals the truth just before `before_sequence`. That is consistent
+    with this batch being unapplied, and an outside edit can look the same.
+    None means the value matches no batch boundary.
+    """
 
     day: date
-    sequence: int | None = None
+    before_sequence: int | None = None
     changes: dict[str, int] = field(default_factory=dict)
     older_than_latest_day: bool = False
 
     def public(self) -> dict[str, object]:
         value: dict[str, object] = {
             "event_day": self.day.isoformat(),
-            "sequence": self.sequence,
+            "before_sequence": self.before_sequence,
             "changes": self.changes,
         }
-        if self.sequence is not None:
+        if self.before_sequence is not None:
             value["older_than_latest_day"] = self.older_than_latest_day
         return value
 
@@ -103,16 +108,17 @@ def _changes(before: Event | None, after: Event) -> Iterable[tuple[date, str]]:
         yield after.day, "moved_in" if source else "added"
 
 
-def trace(
+def match_boundaries(
     history: Iterable[tuple[int, Event]], differences: Iterable[Difference]
-) -> tuple[Cause, ...]:
-    """Find the last boundary at which each wrong day was still right.
+) -> tuple[BoundaryMatch, ...]:
+    """Find the last boundary at which each wrong day's actual value was true.
 
-    The batch after that boundary is the cause. A day whose value was never
-    true at any boundary keeps an empty cause: the ledger cannot explain it.
+    This compares values only. It cannot tell an unapplied batch from an edit
+    that restores an old value, and a skipped batch followed by an applied one
+    usually matches no boundary.
     """
     wrong = {row.day: row.actual for row in differences}
-    causes = {day: Cause(day) for day in wrong}
+    matches = {day: BoundaryMatch(day) for day in wrong}
     # Before the first batch the true mart is empty.
     agreed = {day: actual is None for day, actual in wrong.items()}
     latest: dict[str, Event] = {}
@@ -140,10 +146,10 @@ def trace(
         for day in changed.keys() & wrong.keys():
             truth = Daily(day, *totals[day]) if day in totals else None
             if truth == wrong[day]:
-                agreed[day], causes[day] = True, Cause(day)
+                agreed[day], matches[day] = True, BoundaryMatch(day)
             elif agreed[day]:
                 agreed[day] = False
-                causes[day] = Cause(
+                matches[day] = BoundaryMatch(
                     day, sequence, dict(sorted(changed[day].items())), day < newest
                 )
-    return tuple(causes[day] for day in sorted(causes))
+    return tuple(matches[day] for day in sorted(matches))

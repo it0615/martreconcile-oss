@@ -9,7 +9,7 @@ The initial scope is one trusted PostgreSQL instance with an owned schema, the p
 ## 한국어 요약
 
 - **문제**: 이미 마트에 있는 최신 날짜 이후만 처리하는 증분 모델은 늦게 도착한 이벤트, 날짜가 바뀐 정정, 취소를 놓칩니다. 이때도 not_null, unique 같은 dbt 테스트는 통과합니다.
-- **하는 일**: 영향받은 날짜만 dbt로 다시 계산합니다. 원본 이력 전체를 따로 재계산한 값과 일치할 때만 PostgreSQL 마트에 반영합니다. 값이 틀리면 날짜와 함께 처음 누락된 배치를 알려 줍니다.
+- **하는 일**: 영향받은 날짜만 dbt로 다시 계산합니다. 원본 이력 전체를 따로 재계산한 값과 일치할 때만 PostgreSQL 마트에 반영합니다. 값이 틀린 날짜마다 그 값이 마지막으로 맞았던 배치 경계를 알려 줍니다. 그다음 배치가 반영되지 않았을 가능성을 보여 주지만, 외부에서 값을 고친 경우도 똑같이 보일 수 있습니다.
 - **측정 결과**: 합성 시나리오 7개 배치 중 워터마크 방식은 1개, 이 도구와 전체 재계산은 7개 모두 맞았습니다. 10만 건에서는 1행만 다시 썼지만 전체 재계산(1,000행)보다 빠르지 않았습니다.
 - **한계**: 신뢰할 수 있는 로컬 PostgreSQL 한 대와 합성 데이터로만 검증했습니다. 운영 부하, 분산 환경, 고가용성은 검증하지 않았습니다.
 
@@ -26,7 +26,7 @@ flowchart LR
   P -->|no| R[Roll back and keep the old mart]
 ```
 
-`reconcile` repeats the comparison on the published mart. For each wrong day it names the first batch whose effect is missing. See the [architecture](docs/ARCHITECTURE.md).
+`reconcile` repeats the comparison on the published mart. For each wrong day it reports the last batch boundary at which the actual value was true. That is consistent with the next batch being unapplied, but an outside edit can look the same. See the [architecture](docs/ARCHITECTURE.md).
 
 ## Measured results
 

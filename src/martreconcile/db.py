@@ -19,7 +19,7 @@ from psycopg2 import sql
 from .dbt_runtime import invoke_dbt
 from .engine import Batch, Event, new_revisions
 from .errors import MartError
-from .oracle import Daily, Difference, compare, rebuild, trace
+from .oracle import Daily, Difference, compare, match_boundaries, rebuild
 
 NAME = re.compile(r"[a-z_][a-z0-9_]{0,39}")
 SCHEMA = re.compile(r"mr_[a-z0-9_]{1,20}")
@@ -346,7 +346,7 @@ class Store:
         )
         return rebuild(Event(*row) for row in cursor)
 
-    def _causes(
+    def _boundary_matches(
         self, cursor: Any, sequence: int, differences: tuple[Difference, ...]
     ) -> list[dict[str, object]]:
         if not differences:
@@ -356,14 +356,23 @@ class Store:
             "FROM accepted_history WHERE accepted_sequence <= %s",
             (sequence,),
         )
-        found = trace(((row[0], Event(*row[1:])) for row in cursor), differences)
+        found = match_boundaries(
+            ((row[0], Event(*row[1:])) for row in cursor), differences
+        )
         cursor.execute(
             "SELECT sequence, batch_id FROM batches WHERE sequence = ANY(%s)",
-            ([cause.sequence for cause in found if cause.sequence is not None],),
+            (
+                [
+                    match.before_sequence
+                    for match in found
+                    if match.before_sequence is not None
+                ],
+            ),
         )
         names = dict(cursor.fetchall())
         return [
-            {**cause.public(), "batch_id": names.get(cause.sequence)} for cause in found
+            {**match.public(), "before_batch_id": names.get(match.before_sequence)}
+            for match in found
         ]
 
     @contextmanager
@@ -406,7 +415,9 @@ class Store:
                 "accepted_sequence": accepted,
                 "published_sequence": sequence,
                 "differences": [row.public() for row in differences],
-                "causes": self._causes(cursor, sequence, differences),
+                "boundary_matches": self._boundary_matches(
+                    cursor, sequence, differences
+                ),
                 "actual_rows": len(actual),
                 "expected_rows": len(expected),
             }

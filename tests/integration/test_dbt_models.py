@@ -96,7 +96,7 @@ class DbtModels(unittest.TestCase):
             },
         )
 
-    def test_reconciler_traces_a_mismatch_that_passes_every_dbt_test(self):
+    def test_reconciler_finds_a_mismatch_that_passes_every_dbt_test(self):
         """Publish the date-watermark result, as an ordinary incremental mart would."""
         self.pg.call(self.schema, "ingest", EXAMPLES / "initial.json")
         self.pg.call(self.schema, "resume")
@@ -124,18 +124,59 @@ class DbtModels(unittest.TestCase):
         self.assertEqual(difference["actual"]["units"], 10)
         late = json.loads((EXAMPLES / "late.json").read_text())
         self.assertEqual(
-            report["causes"],
+            report["boundary_matches"],
             [
                 {
                     "event_day": "2026-12-01",
-                    "sequence": 2,
-                    "batch_id": late["batch_id"],
+                    "before_sequence": 2,
+                    "before_batch_id": late["batch_id"],
                     "changes": {"added": 1},
                     "older_than_latest_day": True,
                 }
             ],
         )
-        self.assertNotIn(late["events"][0]["event_key"], json.dumps(report["causes"]))
+        self.assertNotIn(
+            late["events"][0]["event_key"], json.dumps(report["boundary_matches"])
+        )
+
+    def test_edits_and_a_skipped_batch_are_not_blamed_on_a_batch(self):
+        for number, (key, units) in enumerate([("A", 10), ("B", 6), ("C", 3)], 1):
+            path = self.pg.root / f"{self.schema}-{number}.json"
+            event = {
+                "event_key": key,
+                "revision": 1,
+                "operation": "upsert",
+                "event_day": "2026-12-01",
+                "units": units,
+            }
+            path.write_text(
+                json.dumps({"schema": 1, "batch_id": f"b{number}", "events": [event]})
+            )
+            self.pg.call(self.schema, "ingest", path)
+        self.pg.call(self.schema, "resume")
+        mart = (self.schema, "daily_mart")
+        for label, statement, before in (
+            ("deleted row", "DELETE FROM {}", (1, "b1")),
+            (
+                "reset row",
+                "INSERT INTO {} VALUES ('2026-12-01', 10, 1)",
+                (2, "b2"),
+            ),
+            (
+                "second batch skipped",
+                "UPDATE {} SET units = 13, active_keys = 2",
+                (None, None),
+            ),
+        ):
+            with self.subTest(label):
+                self.execute(statement, mart)
+                report = self.pg.call(self.schema, "reconcile", expected=2)
+                [match] = report["boundary_matches"]
+                self.assertEqual(
+                    (match["before_sequence"], match["before_batch_id"]), before
+                )
+                self.assertNotIn("causes", report)
+                self.assertIn("an outside edit can look the same", report["hint"])
 
 
 if __name__ == "__main__":
