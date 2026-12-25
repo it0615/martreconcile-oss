@@ -4,3 +4,23 @@ sources:
     schema: "{{ var('source_schema', 'martreconcile') }}"
     tables:
       - name: accepted_history
+        data_tests:
+          - unique_together:
+              arguments: {columns: [event_key, revision]}
+        columns:
+          - name: event_key
+            data_tests: [not_null]
+          - name: revision
+            data_tests:
+              - not_null
+              - accepted_range:
+                  arguments: {min_value: 1}
+          - name: operation
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments: {values: [upsert, delete]}
+          - name: units
+            data_tests:
+              - accepted_range:
+                  arguments: {min_value: 0, max_value: 1000000000}
