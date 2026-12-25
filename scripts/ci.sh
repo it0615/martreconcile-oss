@@ -17,7 +17,7 @@ PYTHONPYCACHEPREFIX="$ci_tmp/pycache" "$ci_python" -m compileall -q src tests
 uv build --offline --python "$ci_python" --out-dir "$ci_tmp/dist"
 UV_PROJECT_ENVIRONMENT="$ci_tmp/venv" uv sync --offline --locked --no-dev --no-install-project --python "$ci_python"
 uv pip install --offline --no-index --no-deps --python "$ci_tmp/venv/bin/python" "$ci_tmp"/dist/*.whl
-"$ci_tmp/venv/bin/python" -B -m unittest discover -s tests -v
+"$ci_tmp/venv/bin/python" -B scripts/run-tests.py
 if [ -e .git ]; then
     git diff --check
     git diff --cached --check
