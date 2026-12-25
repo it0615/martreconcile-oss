@@ -47,6 +47,8 @@ Run dbt with the package's fixed project, explicit local Unix-socket profile, a 
 
 A reconciliation request reads the published sequence, `daily_mart` and accepted events up to that sequence in one `REPEATABLE READ` read-only transaction. It builds the latest state for every business key from immutable evidence in independent code. The reference never reads candidate affected dates, candidate latest-key state or the dbt SQL as an answer. It reports missing, extra and different days separately.
 
+The packaged dbt project also defines tests for null, duplicate and out-of-range values, and for replacement rows outside the affected days. They run in CI, not during `resume`, because the replay above is the stricter gate. A date-watermark mart that misses a late event [passes all of them](../tests/integration/test_dbt_models.py) and fails reconciliation.
+
 Run on a trusted local PostgreSQL instance with a dedicated database or authorized owned namespace. Use bound SQL parameters for values and fixed or strictly validated schema identifiers. A Unix socket owned by the local operator is required. The application saves no arbitrary user SQL, macros, connection strings or credentials in source or diagnostic evidence. PostgreSQL process startup, configuration of unrelated database services, external connectivity, scheduling, clusters and distributed SLA are outside the supported application boundary.
 
 See [staged publication](adr/0001-staged-dbt-publish.md), [independent oracle](adr/0002-independent-oracle.md) and [deployment assumptions](DEPLOYMENT.md).

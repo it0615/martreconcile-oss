@@ -67,7 +67,7 @@ The CLI connects to a local PostgreSQL Unix socket using explicit connection and
 | `status` | Report accepted and published boundaries and pending work. |
 | `mart` | Read actual published PostgreSQL daily rows with the published boundary. |
 | `audit [--limit N]` | Read bounded batch and dbt attempt metadata in one published snapshot. |
-| `reconcile` | Compare those rows against a separately implemented full replay of immutable events at that same published boundary. |
+| `reconcile` | Compare those rows against a separately implemented full replay of immutable events at that same published boundary. For each wrong day, name the first accepted batch whose effect is missing. |
 
 | State | Meaning after interruption |
 |---|---|
@@ -76,5 +76,7 @@ The CLI connects to a local PostgreSQL Unix socket using explicit connection and
 | Verified | An independent calculation compared the published mart and immutable event history at one consistent boundary. |
 
 The comparison names every affected day with `missing`, `extra` or `different` status. A later accepted batch remains pending and is outside the oracle snapshot of the currently published state. Basic uniqueness and non-null checks are useful and do not replace this comparison.
+
+Each entry in `causes` gives the wrong day, the sequence and batch ID, and how many keys were `added`, `moved_in`, `moved_out`, `corrected` or `cancelled` on that day by that batch. `older_than_latest_day` marks a batch that touched a day before the newest day then in the mart, which a date watermark skips. The cause is found by replaying history to the last boundary where the actual value was right. If the value was never right at any boundary, the sequence is null: the ledger does not explain it, for example after a manual edit. Business keys are not reported.
 
 Stable error codes include `invalid_input`, `revision_conflict`, `batch_conflict`, `connection_failed`, `busy`, `dbt_failed`, `invalid_state` and `reconciliation_failed`. Default diagnostics contain logical state, stable codes and permitted row-level differences. Input body text, credentials, DSNs and personal paths are excluded. Runtime and throughput claims require the Phase 08 measurement.
