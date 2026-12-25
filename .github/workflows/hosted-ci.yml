@@ -1,0 +1,34 @@
+name: MartReconcile hosted CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosted-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: [python3.11, python3.13]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.11.29
+          enable-cache: false
+      - name: Install PostgreSQL 17 and fill the offline cache
+        run: ./scripts/hosted-setup.sh "${{ matrix.python }}"
+      - name: Lint, type-check, build and test
+        run: ./scripts/ci.sh "${{ matrix.python }}"

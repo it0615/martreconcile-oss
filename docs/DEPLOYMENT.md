@@ -18,6 +18,8 @@ uv sync --locked --no-install-project --python python3.13
 ./scripts/container-smoke.sh
 ```
 
+The [hosted workflow](../.github/workflows/hosted-ci.yml) runs the same `ci.sh` on Ubuntu 24.04 for pull requests and pushes to main, after `scripts/hosted-setup.sh` installs PostgreSQL 17 on that disposable host. Do not run that setup script on a workstation. The self-hosted workflow stays available on demand.
+
 Cache preparation may access the package index. CI installs into a fresh venv from its build and cache with network access disabled, then verifies the actual bundled dbt project parser and adapter. The container build needs the base image and pinned wheel dependencies. Runtime installation and container execution use no network. Container checks run under UID 65534 with a read-only root and a private tmpfs. dbt uses a private container IPC namespace for its adapter semaphore. Parse accesses no database.
 
 ## PostgreSQL publication scope
