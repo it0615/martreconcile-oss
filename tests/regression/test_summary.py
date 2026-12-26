@@ -68,3 +68,27 @@ class Summary(unittest.TestCase):
         self.assertEqual(result["semantic"]["watermark"]["matched"], 1)
         self.assertEqual(result["controls_passed"], 3)
         self.assertTrue(data["owned_cluster_cleaned"])
+
+    def test_committed_scale_evidence_matches_its_report(self):
+        import json
+        from pathlib import Path
+
+        from benchmarks.scale import summarize
+
+        root = Path(__file__).resolve().parents[2]
+        data = json.loads((root / "benchmarks/results/scale-100k.json").read_text())
+        self.assertEqual(data["summary"], summarize(data["observations"]))
+        report = (root / "docs/evaluation/SCALE.md").read_text()
+        for row in data["summary"]:
+            cells = [
+                row["workload"].title(),
+                row["route"].title(),
+                f"{row['exact_runs']}/{row['runs']}",
+                f"{row['mart_rows_written'][0]:,}",
+                f"{row['dbt_ms_p50']:,}",
+                f"{row['dbt_models_ms_p50']:,}",
+                f"{row['oracle_ms_p50']:,}",
+                f"{row['publish_ms_p50']:,}" if row["publish_ms_p50"] else "–",
+                f"{row['total_ms_p50']:,}",
+            ]
+            self.assertIn(f"| {' | '.join(cells)} |", report)

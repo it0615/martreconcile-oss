@@ -19,7 +19,7 @@ from psycopg2 import sql
 from .dbt_runtime import invoke_dbt
 from .engine import Batch, Event, new_revisions
 from .errors import MartError
-from .oracle import Daily, compare, rebuild
+from .oracle import Daily, Difference, compare, match_boundaries, rebuild
 
 NAME = re.compile(r"[a-z_][a-z0-9_]{0,39}")
 SCHEMA = re.compile(r"mr_[a-z0-9_]{1,20}")
@@ -346,6 +346,35 @@ class Store:
         )
         return rebuild(Event(*row) for row in cursor)
 
+    def _boundary_matches(
+        self, cursor: Any, sequence: int, differences: tuple[Difference, ...]
+    ) -> list[dict[str, object]]:
+        if not differences:
+            return []
+        cursor.execute(
+            "SELECT accepted_sequence, event_key, revision, operation, event_day, units "
+            "FROM accepted_history WHERE accepted_sequence <= %s",
+            (sequence,),
+        )
+        found = match_boundaries(
+            ((row[0], Event(*row[1:])) for row in cursor), differences
+        )
+        cursor.execute(
+            "SELECT sequence, batch_id FROM batches WHERE sequence = ANY(%s)",
+            (
+                [
+                    match.before_sequence
+                    for match in found
+                    if match.before_sequence is not None
+                ],
+            ),
+        )
+        names = dict(cursor.fetchall())
+        return [
+            {**match.public(), "before_batch_id": names.get(match.before_sequence)}
+            for match in found
+        ]
+
     @contextmanager
     def _snapshot(self) -> Iterator[Any]:
         with _guard(), self.connection, self.connection.cursor() as cursor:
@@ -381,10 +410,14 @@ class Store:
                 )
             actual = self._read_mart(cursor)
             expected = self._truth(cursor, sequence)
+            differences = compare(expected, actual)
             return {
                 "accepted_sequence": accepted,
                 "published_sequence": sequence,
-                "differences": [row.public() for row in compare(expected, actual)],
+                "differences": [row.public() for row in differences],
+                "boundary_matches": self._boundary_matches(
+                    cursor, sequence, differences
+                ),
                 "actual_rows": len(actual),
                 "expected_rows": len(expected),
             }

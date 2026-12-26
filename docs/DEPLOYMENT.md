@@ -18,6 +18,8 @@ uv sync --locked --no-install-project --python python3.13
 ./scripts/container-smoke.sh
 ```
 
+The [hosted workflow](../.github/workflows/hosted-ci.yml) runs the same `ci.sh` on Ubuntu 24.04 for pull requests and pushes to main, after `scripts/hosted-setup.sh` installs PostgreSQL 17 on that disposable host. Do not run that setup script on a workstation. The self-hosted workflow stays available on demand.
+
 Cache preparation may access the package index. CI installs into a fresh venv from its build and cache with network access disabled, then verifies the actual bundled dbt project parser and adapter. The container build needs the base image and pinned wheel dependencies. Runtime installation and container execution use no network. Container checks run under UID 65534 with a read-only root and a private tmpfs. dbt uses a private container IPC namespace for its adapter semaphore. Parse accesses no database.
 
 ## PostgreSQL publication scope
@@ -28,7 +30,7 @@ Use `init` once for the owned schema. Ingest a local batch with `ingest FILE`, t
 
 ## Inspect the workflow
 
-For the shortest isolated demonstration, install the package and run `python -I examples/replay.py` from the source tree. It owns the temporary server, validates authored batches in [the source examples](../examples/fixtures), reads the mart from a separate connection and stops its completed cluster. It needs PostgreSQL 17 binaries on PATH and the installed package's dbt adapter. The test role is generated for its own private socket.
+For the shortest isolated demonstration, install the package and run `python -I examples/replay.py` from the source tree. It owns the temporary server, validates authored batches in [the source examples](../examples/fixtures), reads the mart from a separate connection and stops its completed cluster. It needs PostgreSQL 17 binaries on PATH and the installed package's dbt adapter. The test role is generated for its own private socket. The runner sets `LC_ALL=C` for its server. When you start your own PostgreSQL 17 on macOS from a shell with neither `LC_ALL` nor `LANG`, set one first, or the server stops with `postmaster became multithreaded during startup`.
 
 For manual operation against a separately provisioned owned local PostgreSQL, set `MART_SOCKET`, `MART_PORT`, `MART_DB` and `MART_ROLE` to that instance. Use an owned schema such as `mr_demo`.
 

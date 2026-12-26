@@ -67,7 +67,7 @@ The CLI connects to a local PostgreSQL Unix socket using explicit connection and
 | `status` | Report accepted and published boundaries and pending work. |
 | `mart` | Read actual published PostgreSQL daily rows with the published boundary. |
 | `audit [--limit N]` | Read bounded batch and dbt attempt metadata in one published snapshot. |
-| `reconcile` | Compare those rows against a separately implemented full replay of immutable events at that same published boundary. |
+| `reconcile` | Compare those rows against a separately implemented full replay of immutable events at that same published boundary. For each wrong day, report the last batch boundary its actual value matches. |
 
 | State | Meaning after interruption |
 |---|---|
@@ -76,5 +76,9 @@ The CLI connects to a local PostgreSQL Unix socket using explicit connection and
 | Verified | An independent calculation compared the published mart and immutable event history at one consistent boundary. |
 
 The comparison names every affected day with `missing`, `extra` or `different` status. A later accepted batch remains pending and is outside the oracle snapshot of the currently published state. Basic uniqueness and non-null checks are useful and do not replace this comparison.
+
+Each entry in `boundary_matches` covers one wrong day. The actual value equals the true value just before batch `before_sequence` (`before_batch_id`), at the latest such boundary. `changes` counts the keys that batch `added`, `moved_in`, `moved_out`, `corrected` or `cancelled` on that day. `older_than_latest_day` marks a day before the newest day in the mart at that point, which a date watermark skips. Business keys are not reported.
+
+A match is consistent with that batch being unapplied; an outside edit can look the same. For example, deleting a correct row matches the boundary before the day's first batch. A null `before_sequence` means the value matches no batch boundary. A skipped batch followed by an applied one can cause that, and so can an edit.
 
 Stable error codes include `invalid_input`, `revision_conflict`, `batch_conflict`, `connection_failed`, `busy`, `dbt_failed`, `invalid_state` and `reconciliation_failed`. Default diagnostics contain logical state, stable codes and permitted row-level differences. Input body text, credentials, DSNs and personal paths are excluded. Runtime and throughput claims require the Phase 08 measurement.

@@ -1,0 +1,64 @@
+version: 2
+models:
+  - name: affected_days
+    description: Days whose aggregate changes at the current batch boundary.
+    columns:
+      - name: event_day
+        data_tests:
+          - not_null
+          - unique
+  - name: daily_stage
+    description: Replacement rows for affected days that still have active keys.
+    columns:
+      - name: event_day
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('affected_days')
+                field: event_day
+      - name: units
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments: {min_value: 0}
+      - name: active_keys
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments: {min_value: 1}
+  - name: baseline_full
+    description: Comparison route. Every day rebuilt from history.
+    columns:
+      - name: event_day
+        data_tests:
+          - not_null
+          - unique
+      - name: units
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments: {min_value: 0}
+      - name: active_keys
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments: {min_value: 1}
+  - name: baseline_watermark
+    description: Comparison route. Misses late and moved revisions by design, and still passes these tests.
+    columns:
+      - name: event_day
+        data_tests:
+          - not_null
+          - unique
+      - name: units
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments: {min_value: 0}
+      - name: active_keys
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments: {min_value: 1}

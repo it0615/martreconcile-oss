@@ -20,7 +20,7 @@ HINTS = {
     "dbt_failed": "Run check-dbt, inspect status and resume after correcting the local condition.",
     "connection_failed": "Check the owned PostgreSQL socket and local role.",
     "invalid_state": "Check the initialized owned namespace before making writes.",
-    "reconciliation_failed": "Inspect the day differences and retain the current boundary.",
+    "reconciliation_failed": "Inspect the day differences and retain the current boundary. A boundary match is consistent with that batch being unapplied; an outside edit can look the same.",
     "boundary_mismatch": "Use the published sequence from status and reconcile that snapshot.",
 }
 
