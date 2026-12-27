@@ -44,4 +44,4 @@ PostgreSQL superuser나 같은 OS 계정이 임의로 저장된 데이터를 덮
 
 ## Verification Report
 
-정리 시 소유 표식이 없는 이름상 작업 스키마가 삭제될 수 있음을 실제 disposable DB의 RED에서 재현했다. 이름·관계 소유·attempt와 연결한 표식 검증 및 RESTRICT 삭제를 추가했다. 일부 상태 관계가 없으면 초기화 대신 보존한다. 실제 PG 락 및 이후 공개는 원자료 없이 audit로 추적했다. 개별 방어 시험·복구 범위는 [운영 런북](../RELIABILITY.md)에 있고, 정확한 후보 SHA의 전체 독립 검토 및 병합 후 재시험은 [PR #9](https://github.com/it0615/martreconcile/pull/9)에 기록한다.
+정리 시 소유 표식이 없는 이름상 작업 스키마가 삭제될 수 있음을 실제 disposable DB의 RED에서 재현했다. 이름·관계 소유·attempt와 연결한 표식 검증 및 RESTRICT 삭제를 추가했다. 일부 상태 관계가 없으면 초기화 대신 보존한다. 실제 PG 락 및 이후 공개는 원자료 없이 audit로 추적했다. 개별 방어 시험·복구 범위는 [운영 런북](../RELIABILITY.md)에 있고, 정확한 후보 SHA의 전체 독립 검토 및 병합 후 재시험은 PR #9에 기록한다.

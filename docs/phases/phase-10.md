@@ -47,4 +47,4 @@ dbt dependency wheel은 플랫폼별 호환성이 다르다. 로컬 전용 wheel
 
 ## Verification Report
 
-실제 SQL 포함 clean-install, 다운로드 자산에서 독립 재생 및 8개 필수조건과 별도 배점은 [릴리스 검증](../evaluation/RELEASE.md)에 근거를 연결했다. exact head 독립 검토, 병합 회귀, 원격 다운로드·오프라인 재생·최종 점수는 [PR #10](https://github.com/it0615/martreconcile/pull/10)과 [비공개 릴리스](https://github.com/it0615/martreconcile/releases/tag/v0.1.0)에 남긴다.
+실제 SQL 포함 clean-install, 다운로드 자산에서 독립 재생 및 8개 필수조건과 별도 배점은 [릴리스 검증](../evaluation/RELEASE.md)에 근거를 연결했다. exact head 독립 검토, 병합 회귀, 원격 다운로드·오프라인 재생·최종 점수는 PR #10과 비공개 릴리스에 남긴다.

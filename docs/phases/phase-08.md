@@ -46,4 +46,4 @@ Python이나 dbt startup, 운영체제 캐시, SQL 계획 및 checkpoint 조건�
 
 ## Verification Report
 
-`0ed4f82`에서 평가 조건을 먼저 기록하고, 요약기의 누락을 RED로 재현했다. [측정 결과](../evaluation/RESULTS.md)에서 실제 세 dbt 경로의 날짜 오류, 두 반복 workload, 비교용 스레드 trial 및 detector control을 구분한다. [원자료](../../benchmarks/results/local-postgres.json)에 기대와 실제 날짜 행, 입력 지문 및 각 시도의 처리 상태를 남겼다. 독립 재계산과 exact head·병합 회귀는 [PR #8](https://github.com/it0615/martreconcile/pull/8)에 기록한다.
+`0ed4f82`에서 평가 조건을 먼저 기록하고, 요약기의 누락을 RED로 재현했다. [측정 결과](../evaluation/RESULTS.md)에서 실제 세 dbt 경로의 날짜 오류, 두 반복 workload, 비교용 스레드 trial 및 detector control을 구분한다. [원자료](../../benchmarks/results/local-postgres.json)에 기대와 실제 날짜 행, 입력 지문 및 각 시도의 처리 상태를 남겼다. 독립 재계산과 exact head·병합 회귀는 PR #8에 기록한다.

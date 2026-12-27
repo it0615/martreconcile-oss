@@ -1,10 +1,6 @@
 # MartReconcile
 
-MartReconcile is an on-premises dbt and PostgreSQL reconciliation tool for a daily quantity and active-key mart. The operator receives batches containing new events, late arrivals, date-moving corrections and cancellations. It checks the resulting dates and aggregate values against an independent recomputation from accepted source revisions.
-
-A model that filters new rows by the latest date already in the mart can miss a revision that arrives later for an earlier day. An aggregate can also keep a stale row after its last active event moves to another date or is cancelled. Comparing the actual mart with an independent full calculation tests both values and row absence.
-
-The initial scope is one trusted PostgreSQL instance with an owned schema, the project's fixed dbt models and authored inputs. See the [product specification](docs/SPEC.md), [market research](docs/phases/phase-01.md), [roadmap](docs/ROADMAP.md) and [verification progress](docs/PROGRESS.md).
+[![CI](https://github.com/it0615/martreconcile-oss/actions/workflows/hosted-ci.yml/badge.svg?branch=main)](https://github.com/it0615/martreconcile-oss/actions/workflows/hosted-ci.yml)
 
 ## 한국어 요약
 
@@ -12,6 +8,14 @@ The initial scope is one trusted PostgreSQL instance with an owned schema, the p
 - **하는 일**: 영향받은 날짜만 dbt로 다시 계산합니다. 원본 이력 전체를 따로 재계산한 값과 일치할 때만 PostgreSQL 마트에 반영합니다. 값이 틀린 날짜마다 그 값이 마지막으로 맞았던 배치 경계를 알려 줍니다. 그다음 배치가 반영되지 않았을 가능성을 보여 주지만, 외부에서 값을 고친 경우도 똑같이 보일 수 있습니다.
 - **측정 결과**: 합성 시나리오 7개 배치 중 워터마크 방식은 1개, 이 도구와 전체 재계산은 7개 모두 맞았습니다. 10만 건에서는 1행만 다시 썼지만 전체 재계산(1,000행)보다 빠르지 않았습니다.
 - **한계**: 신뢰할 수 있는 로컬 PostgreSQL 한 대와 합성 데이터로만 검증했습니다. 운영 부하, 분산 환경, 고가용성은 검증하지 않았습니다.
+
+## Overview
+
+MartReconcile is an on-premises dbt and PostgreSQL reconciliation tool for a daily quantity and active-key mart. The operator receives batches containing new events, late arrivals, date-moving corrections and cancellations. It checks the resulting dates and aggregate values against an independent recomputation from accepted source revisions.
+
+A model that filters new rows by the latest date already in the mart can miss a revision that arrives later for an earlier day. An aggregate can also keep a stale row after its last active event moves to another date or is cancelled. Comparing the actual mart with an independent full calculation tests both values and row absence.
+
+The initial scope is one trusted PostgreSQL instance with an owned schema, the project's fixed dbt models and authored inputs. See the [product specification](docs/SPEC.md), [market research](docs/phases/phase-01.md), [roadmap](docs/ROADMAP.md) and [verification progress](docs/PROGRESS.md).
 
 ## How it works
 
@@ -42,9 +46,11 @@ A [later benchmark at 100,000 events](docs/evaluation/SCALE.md) found no speed a
 
 ## Quick start
 
-You need [uv](https://docs.astral.sh/uv/), Python 3.11 or newer, and PostgreSQL 17 `initdb` and `pg_ctl` on PATH. From a clone:
+You need [uv](https://docs.astral.sh/uv/), Python 3.11 or newer, and PostgreSQL 17 `initdb` and `pg_ctl` on PATH.
 
 ```sh
+git clone https://github.com/it0615/martreconcile-oss.git
+cd martreconcile-oss
 uv sync --locked --no-dev --no-editable
 .venv/bin/python -I examples/replay.py
 ```
@@ -53,7 +59,7 @@ For a machine without network access, use the [offline release installation](doc
 
 The script starts and stops its own PostgreSQL cluster with a private Unix socket and no TCP listener. It sends the authored [batches](examples/fixtures) through the installed CLI, runs the real dbt models, reads actual rows over a separate PostgreSQL connection and verifies the published boundary. The late arrival changes December 1 from 10 to 16 units. Later movement and cancellation remove dates with no active keys. An exact replay preserves the existing sequence, and a conflicting revision is rejected in full. See [manual commands and recovery](docs/DEPLOYMENT.md#inspect-the-workflow).
 
-See [verified publication and crash replay](docs/DEPLOYMENT.md#verify-the-downloaded-install) for the archived package, pinned dependencies and an actual SIGKILL recovery. [Benchmark results](docs/evaluation/RESULTS.md) · [Release gates](docs/evaluation/RELEASE.md) · [Portfolio](docs/PORTFOLIO.md) · [Interview guide](docs/INTERVIEW.md)
+See [verified publication and crash replay](docs/DEPLOYMENT.md#verify-the-downloaded-install) for the archived package, pinned dependencies and an actual SIGKILL recovery. [Benchmark results](docs/evaluation/RESULTS.md) · [Release gates](docs/evaluation/RELEASE.md)
 
 ## Limits
 
@@ -61,3 +67,11 @@ See [verified publication and crash replay](docs/DEPLOYMENT.md#verify-the-downlo
 - The full replay reads the whole event history on every publication, so its cost grows with the history.
 - Batches hold at most 10,000 events.
 - Production load, distributed operation and high availability are untested.
+
+## Contribution record
+
+The user set project direction, the private scope and verification requirements. AI agents wrote the code, SQL, tests, benchmark and documentation and performed the recorded executions. A separate AI reviewer inspected and reproduced the release gates. [Project history](docs/PROGRESS.md) · [About this copy](docs/PUBLIC_COPY.md)
+
+## License
+
+[MIT](LICENSE)

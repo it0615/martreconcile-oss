@@ -7,6 +7,7 @@ name = "martreconcile"
 version = "0.1.0"
 description = "Reconcile late revisions in a local PostgreSQL and dbt mart"
 requires-python = ">=3.11"
+license = "MIT"
 readme = "README.md"
 dependencies = ["dbt-core==1.12.8", "dbt-postgres==1.11.0", "psycopg2-binary==2.9.13"]
 

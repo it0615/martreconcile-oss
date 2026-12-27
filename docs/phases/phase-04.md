@@ -41,4 +41,4 @@ P03 병합·회귀, working Python·PostgreSQL·dbt adapter를 준비할 수 있
 
 ## Verification Report
 
-설치 모듈이 없을 때 두 검사가 RED였다. wheel의 프로젝트·모델·매크로와 실제 adapter parse를 checkout 밖의 새 환경에서 확인한다. 네트워크를 쓰는 의존성 캐시 준비와 런타임 파싱은 분리했다. 실제 마트 계산은 Phase 06에서 새 PostgreSQL로 검증한다. 두 Python, 제약된 Docker, 독립 head/병합 결과는 [PR #4](https://github.com/it0615/martreconcile/pull/4)에 기록한다.
+설치 모듈이 없을 때 두 검사가 RED였다. wheel의 프로젝트·모델·매크로와 실제 adapter parse를 checkout 밖의 새 환경에서 확인한다. 네트워크를 쓰는 의존성 캐시 준비와 런타임 파싱은 분리했다. 실제 마트 계산은 Phase 06에서 새 PostgreSQL로 검증한다. 두 Python, 제약된 Docker, 독립 head/병합 결과는 PR #4에 기록한다.

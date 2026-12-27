@@ -77,14 +77,10 @@ Provision a compatible PostgreSQL 17 server and command-line tools before discon
 
 ## Verify the downloaded install
 
-Use an authorized GitHub account or a transfer from the private release, then disconnect or apply a network policy that permits only the local Unix socket for the replay.
+This copy has no release files. Build them as described above and work in that output directory, then disconnect or apply a network policy that permits only the local Unix socket for the replay.
 
 ```sh
-gh release download v0.1.0 --repo it0615/martreconcile \
-  --pattern 'martreconcile-0.1.0-py3-none-any.whl' \
-  --pattern 'martreconcile-0.1.0-source.tar.gz' \
-  --pattern 'martreconcile-0.1.0-deps-macos-arm64-cp311.tar.gz' \
-  --pattern 'SHA256SUMS'
+cd dist/private-release
 shasum -a 256 -c SHA256SUMS
 tar -xzf martreconcile-0.1.0-deps-macos-arm64-cp311.tar.gz
 tar -xzf martreconcile-0.1.0-source.tar.gz

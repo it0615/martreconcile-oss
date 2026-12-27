@@ -80,5 +80,5 @@
 | P10-R02 | P10-A01, P10-A02 | [Exact-source builders and wheelhouse](../scripts/build-release.py), [installed artifact test](../tests/e2e/test_release_assets.py), [private release](evaluation/RELEASE.md) | P10-T01, P10-T02 |
 | P10-R03 | P10-A02, P10-A03 | [Downloaded checksums, fresh environment and actual adapter/PG](DEPLOYMENT.md#verify-the-downloaded-install) | P10-T02, P10-T03 |
 | P10-R04 | P10-A02, P10-A03 | [Real dbt interrupted operator replay](../examples/replay.py), [external SQL verification](../tests/e2e/test_demo.py) | P10-T02, P10-T03, P10-T04 |
-| P10-R05 | P10-A02, P10-A03 | [Portfolio and measurements](PORTFOLIO.md), [1-/5-minute and reading guide](INTERVIEW.md), [actual setup](DEPLOYMENT.md) | P10-T03, P10-T04 |
+| P10-R05 | P10-A02, P10-A03 | [Contribution record](../README.md#contribution-record), portfolio and interview guide (original repository only), [actual setup](DEPLOYMENT.md) | P10-T03, P10-T04 |
 | P10-R06 | P10-A01, P10-A02, P10-A03 | [Independent score and artifacts](evaluation/RELEASE.md#scorecard), [scope](RELIABILITY.md), [exact tracked source](../tests/e2e/test_release_assets.py) | P10-T01, P10-T02, P10-T04 |

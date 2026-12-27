@@ -45,4 +45,4 @@ P02 병합 및 병합 후 검증. 실제 PostgreSQL의 원자성·고유키, dbt
 
 ## Verification Report
 
-별도 dbt 세션과 실제 공개 트랜잭션, 독립 스냅숏의 문서 계약을 먼저 RED로 잡고 상태·락·이전/새 날짜와 재생 표로 통과시켰다. dbt private stage 성공과 소비자 마트 공개는 각기 별도 사건이다. 실제 SQL과 PG 커밋 확인은 구현 단계에서 수행한다. [PR #3](https://github.com/it0615/martreconcile/pull/3)에 독립 설계·정확한 head 및 병합 후 검증을 남긴다.
+별도 dbt 세션과 실제 공개 트랜잭션, 독립 스냅숏의 문서 계약을 먼저 RED로 잡고 상태·락·이전/새 날짜와 재생 표로 통과시켰다. dbt private stage 성공과 소비자 마트 공개는 각기 별도 사건이다. 실제 SQL과 PG 커밋 확인은 구현 단계에서 수행한다. PR #3에 독립 설계·정확한 head 및 병합 후 검증을 남긴다.

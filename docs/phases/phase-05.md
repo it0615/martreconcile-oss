@@ -43,4 +43,4 @@ oracle과 후보를 같은 함수나 동일한 latest query에 연결하면 공�
 
 ## Verification Report
 
-정규화·oracle 부재로 신규 검사 6개가 RED였다. 고정 fingerprint 하나를 독립 바이트와 대조하고, 한도·유형·중복/상충·날짜·symlink를 시험했다. 고정 seed 정수 50개, X의 120가지 순열, 이동·취소·0 수량을 독립 oracle에 넣었다. 전체 합이 같아도 날짜 누락·여분 및 건수만 다른 행을 분리했다. 실제 dbt/postgres는 다음 단계에서 검증한다. [PR #5](https://github.com/it0615/martreconcile/pull/5)에 독립 head와 병합 이후 결과를 기록한다.
+정규화·oracle 부재로 신규 검사 6개가 RED였다. 고정 fingerprint 하나를 독립 바이트와 대조하고, 한도·유형·중복/상충·날짜·symlink를 시험했다. 고정 seed 정수 50개, X의 120가지 순열, 이동·취소·0 수량을 독립 oracle에 넣었다. 전체 합이 같아도 날짜 누락·여분 및 건수만 다른 행을 분리했다. 실제 dbt/postgres는 다음 단계에서 검증한다. PR #5에 독립 head와 병합 이후 결과를 기록한다.

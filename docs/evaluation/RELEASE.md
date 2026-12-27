@@ -10,8 +10,8 @@ The candidate package is **0.1.0**. Release acceptance requires all eight mandat
 | G4 on-prem deployment | Brand-new venv installs actual dbt and adapter from downloaded wheels offline, then connects to private PostgreSQL | [Offline wheelhouse instructions](../DEPLOYMENT.md#verify-the-downloaded-install) |
 | G5 actual benchmark | Recalculate real dbt watermark, full and candidate from raw rows, independent truth and isolated controls | [Benchmark results](RESULTS.md) |
 | G6 scoped security | Whole-source inspection, owned schema and staging protection, reported boundaries and resolved blockers | [Phase 09 and runbook](../RELIABILITY.md) |
-| G7 independent final review | Independent reviewer, exact candidate SHA, reproduced commands, scope and findings | [Phase 10 PR](https://github.com/it0615/martreconcile/pull/10) |
-| G8 private release and docs | Tag/merge SHA, downloaded asset SHA and content, validated SQL modules and runtime | [Private release](https://github.com/it0615/martreconcile/releases/tag/v0.1.0) |
+| G7 independent final review | Independent reviewer, exact candidate SHA, reproduced commands, scope and findings | Phase 10 PR |
+| G8 private release and docs | Tag/merge SHA, downloaded asset SHA and content, validated SQL modules and runtime | Private release |
 
 ## Scorecard
 
